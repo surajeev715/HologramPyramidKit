@@ -57,7 +57,7 @@ public class HostScreenUI
         _textInputUI = textInputUI;
     }
 
-    public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features)
+    public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features, TextController textController)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -108,7 +108,7 @@ public class HostScreenUI
             Rect left = new Rect(margin - slide, margin, menuWidth, available);
             GUILayout.BeginArea(left);
             DrawMenu(cycler, spinning, textContext, remoteLink, isDebugVisible, isPicking, hasRemotes && !hasRemotesColumn,
-                menuWidth, listSpace, actionController, features);
+                menuWidth, listSpace, actionController, features, textController);
             AddPanel(left);
             GUILayout.EndArea();
 
@@ -145,7 +145,7 @@ public class HostScreenUI
     }
 
     private void DrawMenu(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink,
-        bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace, ActionController actionController, ShapeFeatures features)
+        bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace, ActionController actionController, ShapeFeatures features, TextController textController)
     {
         GUILayoutOption rowHeight = GUILayout.Height(_theme.Row);
 
@@ -165,8 +165,7 @@ public class HostScreenUI
 
         _theme.Divider();
 
-        _textInputUI.Draw(_theme, features);
-        textContext.Text = _textInputUI.text;
+        _textInputUI.Draw(_theme, features, textController);
 
         if (!isPicking)
         {
