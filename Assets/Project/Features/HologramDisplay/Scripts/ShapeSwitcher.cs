@@ -90,7 +90,7 @@ public class ShapeSwitcher : MonoBehaviour
         }
 #endif
         _debugUI = new SensorDebugUI();
-        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI, new ActionButtonsUI());
+        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI, new ActionButtonsUI(), new TextInputUI());
     }
 
     public void Show(int index)

@@ -46,12 +46,15 @@ public class HostScreenUI
 
     private ActionButtonsUI _actionButtonsUI;
 
-    public HostScreenUI(ShapeSwitchUI shapeSwitchUI, RemoteLinkUI remoteLinkUI, SensorDebugUI debugUI, ActionButtonsUI actionButtonsUI)
+    private TextInputUI _textInputUI;
+
+    public HostScreenUI(ShapeSwitchUI shapeSwitchUI, RemoteLinkUI remoteLinkUI, SensorDebugUI debugUI, ActionButtonsUI actionButtonsUI, TextInputUI textInputUI)
     {
         _shapeSwitchUI = shapeSwitchUI;
         _remoteLinkUI = remoteLinkUI;
         _debugUI = debugUI;
         _actionButtonsUI = actionButtonsUI;
+        _textInputUI = textInputUI;
     }
 
     public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features)
@@ -159,6 +162,11 @@ public class HostScreenUI
         _theme.Divider();
 
         _actionButtonsUI.Draw(_theme, actionController, features);
+
+        _theme.Divider();
+
+        _textInputUI.Draw(_theme, features);
+        textContext.Text = _textInputUI.text;
 
         if (!isPicking)
         {

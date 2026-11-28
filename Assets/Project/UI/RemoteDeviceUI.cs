@@ -96,7 +96,7 @@ public class RemoteDeviceUI
                 GUILayout.Space(_theme.Gap);
                 GUILayout.BeginVertical(_theme.Card);
                 _theme.SectionLabel("Text");
-                _textInput.Draw(_theme);
+                _textInput.Draw(_theme, ShapeFeatures.Text);
                 GUILayout.Space(_theme.Gap);
                 bool wordPerLine = _theme.SwitchRow(ObjectControlsUI.WORD_PER_LINE, device.IsHostWordPerLine);
                 if (wordPerLine != device.IsHostWordPerLine)
