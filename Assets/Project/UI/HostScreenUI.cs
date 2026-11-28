@@ -44,14 +44,17 @@ public class HostScreenUI
     private float _lastTapTime = float.NegativeInfinity;
     private Vector2 _lastTapPosition;
 
-    public HostScreenUI(ShapeSwitchUI shapeSwitchUI, RemoteLinkUI remoteLinkUI, SensorDebugUI debugUI)
+    private ActionButtonsUI _actionButtonsUI;
+
+    public HostScreenUI(ShapeSwitchUI shapeSwitchUI, RemoteLinkUI remoteLinkUI, SensorDebugUI debugUI, ActionButtonsUI actionButtonsUI)
     {
         _shapeSwitchUI = shapeSwitchUI;
         _remoteLinkUI = remoteLinkUI;
         _debugUI = debugUI;
+        _actionButtonsUI = actionButtonsUI;
     }
 
-    public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData)
+    public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -102,7 +105,7 @@ public class HostScreenUI
             Rect left = new Rect(margin - slide, margin, menuWidth, available);
             GUILayout.BeginArea(left);
             DrawMenu(cycler, spinning, textContext, remoteLink, isDebugVisible, isPicking, hasRemotes && !hasRemotesColumn,
-                menuWidth, listSpace);
+                menuWidth, listSpace, actionController, features);
             AddPanel(left);
             GUILayout.EndArea();
 
@@ -139,7 +142,7 @@ public class HostScreenUI
     }
 
     private void DrawMenu(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink,
-        bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace)
+        bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace, ActionController actionController, ShapeFeatures features)
     {
         GUILayoutOption rowHeight = GUILayout.Height(_theme.Row);
 
@@ -152,6 +155,10 @@ public class HostScreenUI
         _theme.Divider();
 
         _shapeSwitchUI.Draw(_theme, cycler, spinning, textContext, listSpace);
+
+        _theme.Divider();
+
+        _actionButtonsUI.Draw(_theme, actionController, features);
 
         if (!isPicking)
         {

@@ -90,7 +90,7 @@ public class ShapeSwitcher : MonoBehaviour
         }
 #endif
         _debugUI = new SensorDebugUI();
-        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI);
+        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI, new ActionButtonsUI());
     }
 
     public void Show(int index)
@@ -164,7 +164,7 @@ public class ShapeSwitcher : MonoBehaviour
             Context = _actionController.GetContext()
         };
 
-        _hostScreenUI.Draw(cycler, spinning, _textContext, _remoteLink, debugData);
+        _hostScreenUI.Draw(cycler, spinning, _textContext, _remoteLink, debugData, _actionController, ShapeFeatureDetector.Detect(shapes[current]));
     }
 
     public void RunSensor()
