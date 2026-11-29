@@ -35,7 +35,7 @@ public class RemoteDeviceUI
 
     private float _connectedAmount;
 
-    public void Draw(RemoteLink link, TextContext textContext, ActionController controller)
+    public void Draw(RemoteLink link, TextController textController, ActionController actionController)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -88,7 +88,7 @@ public class RemoteDeviceUI
                 GUILayout.Space(_theme.Gap);
                 GUILayout.BeginVertical(_theme.Card);
                 _theme.SectionLabel("Sensors", "tap to trigger");
-                _actionButtonsUI.Draw(_theme, controller, features);
+                _actionButtonsUI.Draw(_theme, actionController, features);
                 GUILayout.EndVertical();
             }
             if (!isPicking && hasText)
@@ -96,7 +96,7 @@ public class RemoteDeviceUI
                 GUILayout.Space(_theme.Gap);
                 GUILayout.BeginVertical(_theme.Card);
                 _theme.SectionLabel("Text");
-                _textInput.Draw(_theme);
+                _textInput.Draw(_theme, features, textController);
                 GUILayout.Space(_theme.Gap);
                 bool wordPerLine = _theme.SwitchRow(ObjectControlsUI.WORD_PER_LINE, device.IsHostWordPerLine);
                 if (wordPerLine != device.IsHostWordPerLine)
@@ -105,7 +105,6 @@ public class RemoteDeviceUI
                 }
                 GUILayout.EndVertical();
             }
-            textContext.Text = _textInput.text;
             GUI.color = previous;
         }
         else

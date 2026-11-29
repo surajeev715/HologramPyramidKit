@@ -48,6 +48,8 @@ public class ShapeSwitcher : MonoBehaviour
 
     private LastActionTimeService lastActionTimeService;
 
+    private TextController _textController;
+
     public void SetShapes(List<GameObject> shapes)
     {
         if (shapes == null)
@@ -75,6 +77,7 @@ public class ShapeSwitcher : MonoBehaviour
         _actionController = new ActionController(sensorContextService, lastActionTimeService);
         _sensorController = new SensorController();
         _measurementController = new MeasurementController();
+        _textController = new TextController(_textContext);
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         WebRemoteLinkPlatform remoteLinkPlatform = new WebRemoteLinkPlatform();
@@ -90,7 +93,7 @@ public class ShapeSwitcher : MonoBehaviour
         }
 #endif
         _debugUI = new SensorDebugUI();
-        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI);
+        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI, new ActionButtonsUI(), new TextInputUI());
     }
 
     public void Show(int index)
@@ -138,7 +141,7 @@ public class ShapeSwitcher : MonoBehaviour
     {
         if (_remoteDeviceUI != null)
         {
-            _remoteDeviceUI.Draw(_remoteLink, _textContext, _actionController);
+            _remoteDeviceUI.Draw(_remoteLink, _textController, _actionController);
             return;
         }
 
@@ -164,7 +167,7 @@ public class ShapeSwitcher : MonoBehaviour
             Context = _actionController.GetContext()
         };
 
-        _hostScreenUI.Draw(cycler, spinning, _textContext, _remoteLink, debugData);
+        _hostScreenUI.Draw(cycler, spinning, _textContext, _remoteLink, debugData, _actionController, ShapeFeatureDetector.Detect(shapes[current]), _textController);
     }
 
     public void RunSensor()
@@ -184,6 +187,9 @@ public class ShapeSwitcher : MonoBehaviour
         //Sensor COntroller
         SensorContext sensorContext = _sensorController.EvaluateMeasurementsAndDecideAction(measurements.Peak, measurements.Rms, measurements.Brightness, Time.time, _actionController.GetContext());
 
+        //Text Context
+        TextContext textContext = _textController.GetContext();
+
 
 
         //Host: adds what the remotes detected. Remote: sends what was just detected to the host.
@@ -192,6 +198,7 @@ public class ShapeSwitcher : MonoBehaviour
         //Updates Context of the Controller
         sensorContext = _actionController.UpdateContext(sensorContext, Time.time);
         _actionController.Tick(Time.time);
+        _textController.SetContext(_textContext);
 
         //for debugging
         holdTimer -= Time.deltaTime;

@@ -75,6 +75,8 @@ public class UITheme
     public GUIStyle SectionNote { get; private set; }
     public GUIStyle Hint { get; private set; }
 
+    public GUIStyle Error { get; private set; }
+
     private readonly List<Texture2D> _textures = new List<Texture2D>();
     private readonly Dictionary<int, GUIStyle> _circles = new Dictionary<int, GUIStyle>();
     private GUIStyle _rounded;
@@ -137,6 +139,11 @@ public class UITheme
         SelectedListItem.padding = textPadding;
         TextField.padding = textPadding;
         Hint.padding = new RectOffset(padding * 2, padding * 2, padding, padding);
+
+        Error = new GUIStyle(GUI.skin.label);
+        Error.normal.textColor = BAD;
+        Error.fontSize = caption;
+        Error.wordWrap = true;
     }
 
     public float AnimationStep => Event.current.type == EventType.Repaint ? _repaintStep : 0f;
