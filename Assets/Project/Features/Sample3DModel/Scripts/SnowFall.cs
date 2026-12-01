@@ -35,6 +35,8 @@ public class SnowFall : MonoBehaviour
     [Tooltip("How fast the sideways drift changes.")]
     public float driftFrequency = 0.5f;
 
+    private const float SHOWN_UP = -1f;
+
     private const int MAX_FLAKES = 1000;
 
     private const float MIN_FLAKE_ALPHA = 0.6f;
@@ -82,7 +84,7 @@ public class SnowFall : MonoBehaviour
         GameObject snowObject = new GameObject("Snow");
         snowObject.SetActive(false);
         snowObject.transform.SetParent(transform, false);
-        snowObject.transform.localPosition = new Vector3(0f, topHeight, 0f);
+        snowObject.transform.localPosition = new Vector3(0f, SHOWN_UP * topHeight, 0f);
 
         ParticleSystem snow = snowObject.AddComponent<ParticleSystem>();
 
@@ -109,7 +111,7 @@ public class SnowFall : MonoBehaviour
         velocity.enabled = true;
         velocity.space = ParticleSystemSimulationSpace.World;
         velocity.x = new ParticleSystem.MinMaxCurve(0f, 0f);
-        velocity.y = new ParticleSystem.MinMaxCurve(-maxFallSpeed, -minFallSpeed);
+        velocity.y = new ParticleSystem.MinMaxCurve(-SHOWN_UP * minFallSpeed, -SHOWN_UP * maxFallSpeed);
         velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
 
         ParticleSystem.NoiseModule noise = snow.noise;
