@@ -18,9 +18,13 @@ public interface IHologramControls
 
     bool IsWordPerLine { get; }
 
+    bool IsSnowing { get; }
+
     void ShowShape(int index);
 
     void SetWordPerLine(bool value);
+
+    void SetSnowing(bool value);
 
     void SetSpinning(bool value);
 

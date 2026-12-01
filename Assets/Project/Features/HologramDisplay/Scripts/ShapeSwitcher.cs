@@ -27,6 +27,8 @@ public class ShapeSwitcher : MonoBehaviour
 
     private TextContext _textContext;
 
+    private EffectsContext _effectsContext;
+
 
     private int _selectedVariant = RemoteProtocol.NO_INDEX;
 
@@ -43,6 +45,8 @@ public class ShapeSwitcher : MonoBehaviour
     private SensorController _sensorController;
 
     private MeasurementController _measurementController;
+
+    private SensorOptIn _sensorOptIn;
 
     private SensorContextService sensorContextService;
 
@@ -72,16 +76,18 @@ public class ShapeSwitcher : MonoBehaviour
         _shapeSwitchUI = new ShapeSwitchUI(this);
         _dispatcher = new ShapeReactionDispatcher();
         _textContext = new TextContext("Connect and Write");
+        _effectsContext = new EffectsContext();
         sensorContextService = new SensorContextService();
         lastActionTimeService = new LastActionTimeService();
         _actionController = new ActionController(sensorContextService, lastActionTimeService);
         _sensorController = new SensorController();
         _measurementController = new MeasurementController();
+        _sensorOptIn = new SensorOptIn(_measurementController, _sensorController);
         _textController = new TextController(_textContext);
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         WebRemoteLinkPlatform remoteLinkPlatform = new WebRemoteLinkPlatform();
-        _remoteLink = new RemoteLink(remoteLinkPlatform, Application.absoluteURL, Application.streamingAssetsPath, new ShapeSwitcherControls(this, _textContext));
+        _remoteLink = new RemoteLink(remoteLinkPlatform, Application.absoluteURL, Application.streamingAssetsPath, new ShapeSwitcherControls(this, _textContext, _effectsContext));
         if (_remoteLink.IsRemote)
         {
             _remoteDeviceUI = new RemoteDeviceUI();
@@ -93,7 +99,7 @@ public class ShapeSwitcher : MonoBehaviour
         }
 #endif
         _debugUI = new SensorDebugUI();
-        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI, new ActionButtonsUI(), new TextInputUI());
+        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI, new ActionButtonsUI(), new TextInputUI(), new EffectButtonsUI());
     }
 
     public void Show(int index)
@@ -141,7 +147,7 @@ public class ShapeSwitcher : MonoBehaviour
     {
         if (_remoteDeviceUI != null)
         {
-            _remoteDeviceUI.Draw(_remoteLink, _textController, _actionController);
+            _remoteDeviceUI.Draw(_remoteLink, _textController, _actionController, _sensorOptIn);
             return;
         }
 
@@ -167,7 +173,7 @@ public class ShapeSwitcher : MonoBehaviour
             Context = _actionController.GetContext()
         };
 
-        _hostScreenUI.Draw(cycler, spinning, _textContext, _remoteLink, debugData, _actionController, ShapeFeatureDetector.Detect(shapes[current]), _textController);
+        _hostScreenUI.Draw(cycler, spinning, _textContext, _remoteLink, debugData, _actionController, ShapeFeatureDetector.Detect(shapes[current]), _textController, _effectsContext, _sensorOptIn);
     }
 
     public void RunSensor()
@@ -181,11 +187,14 @@ public class ShapeSwitcher : MonoBehaviour
         //Messages from other devices that arrived since the last frame
         _remoteLink?.ProcessIncoming(Time.unscaledTime);
 
+        //Sensors are opt-in: without them nothing is measured and only the buttons count
+        _sensorOptIn.Apply();
+
         //Measurements
         MeasurementContext measurements = _measurementController.Measure();
 
         //Sensor COntroller
-        SensorContext sensorContext = _sensorController.EvaluateMeasurementsAndDecideAction(measurements.Peak, measurements.Rms, measurements.Brightness, Time.time, _actionController.GetContext());
+        SensorContext sensorContext = _sensorOptIn.Decide(measurements, Time.time, _actionController.GetContext());
 
         //Text Context
         TextContext textContext = _textController.GetContext();
@@ -215,7 +224,7 @@ public class ShapeSwitcher : MonoBehaviour
         {
             //The variant dropdown was drawn in OnGUI() after the last frame
             _selectedVariant = _shapeSwitchUI.ConsumeSelectedVariant();
-            _dispatcher.Dispatch(sensorContext, _textContext, shapes[current], _selectedVariant);
+            _dispatcher.Dispatch(sensorContext, _textContext, _effectsContext, shapes[current], _selectedVariant);
         }
 
         _actionController.ResetActions(Time.time);

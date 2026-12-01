@@ -8,14 +8,16 @@ public class ShapeSwitcherControls : IHologramControls
 
     private readonly ShapeSwitcher _switcher;
     private readonly TextContext _textContext;
+    private readonly EffectsContext _effectsContext;
 
     private readonly List<string> _shapeNames = new List<string>();
     private readonly VariantNameCache _variantNames = new VariantNameCache();
 
-    public ShapeSwitcherControls(ShapeSwitcher switcher, TextContext textContext)
+    public ShapeSwitcherControls(ShapeSwitcher switcher, TextContext textContext, EffectsContext effectsContext)
     {
         _switcher = switcher;
         _textContext = textContext;
+        _effectsContext = effectsContext;
     }
 
     public string CurrentShapeName
@@ -76,6 +78,13 @@ public class ShapeSwitcherControls : IHologramControls
     public void SetWordPerLine(bool value)
     {
         _textContext.IsWordPerLine = value;
+    }
+
+    public bool IsSnowing => _effectsContext.IsSnowing;
+
+    public void SetSnowing(bool value)
+    {
+        _effectsContext.IsSnowing = value;
     }
 
     public void ShowShape(int index)

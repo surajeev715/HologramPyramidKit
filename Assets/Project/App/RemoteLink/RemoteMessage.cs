@@ -13,8 +13,8 @@ public enum RemoteMessageType
     Ping,      // remote -> host: t, rtt
     Pong,      // host -> remote: t of the ping
     Command,   // remote -> host: command (and spin for SetSpin, shapeIndex for SelectShape, variantIndex for SelectVariant,
-               //                 wordPerLine for SetWordPerLine)
-    State,     // host -> remote: shape, spin, animation, shapeIndex, variantIndex, features, wordPerLine
+               //                 wordPerLine for SetWordPerLine, snow for SetSnow)
+    State,     // host -> remote: shape, spin, animation, shapeIndex, variantIndex, features, wordPerLine, snow
     Shapes,    // host -> remote: a part of the names of all shapes (names, first, total), sent when a remote joins
     Variants   // host -> remote: a part of the variants of the shape at shapeIndex (names, first, total), sent when the shape changes
 }
@@ -26,7 +26,8 @@ public enum RemoteCommand
     SetSpin,
     SelectShape,
     SelectVariant,
-    SetWordPerLine
+    SetWordPerLine,
+    SetSnow
 }
 
 //One message between a remote and the host, sent as JSON. Which fields are used depends on the type.
@@ -53,7 +54,8 @@ public class RemoteMessage
         { RemoteCommand.SetSpin, "setSpin" },
         { RemoteCommand.SelectShape, "selectShape" },
         { RemoteCommand.SelectVariant, "selectVariant" },
-        { RemoteCommand.SetWordPerLine, "setWordPerLine" }
+        { RemoteCommand.SetWordPerLine, "setWordPerLine" },
+        { RemoteCommand.SetSnow, "setSnow" }
     };
 
     public const float UNKNOWN_RTT = -1f;
@@ -87,6 +89,7 @@ public class RemoteMessage
     public int variantIndex = RemoteProtocol.NO_INDEX;
     public int features;
     public bool wordPerLine;
+    public bool snow;
 
     public string[] names;
     public int first;
