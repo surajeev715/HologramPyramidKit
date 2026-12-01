@@ -17,10 +17,21 @@ public class AndroidMicrophoneInputHandler: IMicrophoneInputHandler
 
     public float LastRms { get; private set; }
 
-    public AndroidMicrophoneInputHandler()
+    public void Start()
     {
         if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
             Permission.RequestUserPermission(Permission.Microphone);
+    }
+
+    public void Stop()
+    {
+        if (Mic != null)
+        {
+            Microphone.End(null);
+        }
+        Mic = null;
+        micStartedSuccessfully = false;
+        LastRms = 0f;
     }
 
     private int AdjustSampleRateToDeviceCapacity(int sampleRate, int minFrequency, int maxFrequency)

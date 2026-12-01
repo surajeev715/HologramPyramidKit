@@ -11,11 +11,13 @@ public class WebLightInputHandler
     private Color32[] _pixels;
     private bool _cameraStartedSuccessfully = false;
     private float _lastBrightness = 0f;
+    private bool _isActive = false;
 
     public bool IsReady => _camera != null && _camera.isPlaying;
 
-    public WebLightInputHandler()
+    public void Start()
     {
+        _isActive = true;
         //The browser shows the camera permission prompt.
         Application.RequestUserAuthorization(UserAuthorization.WebCam);
     }
@@ -49,6 +51,11 @@ public class WebLightInputHandler
     //Average brightness of the camera image, 0 (black) to 1 (white).
     public float MeasureBrightness()
     {
+        if (!_isActive)
+        {
+            return 0f;
+        }
+
         if (!_cameraStartedSuccessfully && Application.HasUserAuthorization(UserAuthorization.WebCam))
         {
             StartCamera();
@@ -81,9 +88,18 @@ public class WebLightInputHandler
 
     public void Stop()
     {
-        if (_camera != null && _camera.isPlaying)
+        _isActive = false;
+        _cameraStartedSuccessfully = false;
+        _lastBrightness = 0f;
+
+        if (_camera != null)
         {
-            _camera.Stop();
+            if (_camera.isPlaying)
+            {
+                _camera.Stop();
+            }
+            UnityEngine.Object.Destroy(_camera);
+            _camera = null;
         }
     }
 }

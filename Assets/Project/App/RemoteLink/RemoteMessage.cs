@@ -13,7 +13,7 @@ public enum RemoteMessageType
     Ping,      // remote -> host: t, rtt
     Pong,      // host -> remote: t of the ping
     Command,   // remote -> host: command (and spin for SetSpin, shapeIndex for SelectShape, variantIndex for SelectVariant,
-               //                 wordPerLine for SetWordPerLine, snow for SetSnow)
+               //                 wordPerLine for SetWordPerLine)
     State,     // host -> remote: shape, spin, animation, shapeIndex, variantIndex, features, wordPerLine, snow
     Shapes,    // host -> remote: a part of the names of all shapes (names, first, total), sent when a remote joins
     Variants   // host -> remote: a part of the variants of the shape at shapeIndex (names, first, total), sent when the shape changes

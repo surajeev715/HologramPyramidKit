@@ -39,8 +39,7 @@ public class ShapeReactionDispatcher
         {
             script.UpdateText(textContext.Text, textContext.IsWordPerLine);
         }
-
-        //Only the snowman has snow
+        
         SnowFall snowFall = gameObject.GetComponentInChildren<SnowFall>();
         if (snowFall != null)
         {

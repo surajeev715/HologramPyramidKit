@@ -14,16 +14,21 @@ public class EditorMicrophoneInputHandler : IMicrophoneInputHandler
     //After a long pause (e.g. a breakpoint), only the newest part is read, older audio is skipped.
     private const float MAX_READ_IN_SECONDS = 0.5f;
 
-    private readonly AudioClip _mic;
-    private readonly int _blockSize;
-    private readonly float[] _buffer;
+    private AudioClip _mic;
+    private int _blockSize;
+    private float[] _buffer;
 
     private int _lastPosition;
     private float _lastPeak;
     private float _lastRms;
 
-    public EditorMicrophoneInputHandler()
+    public void Start()
     {
+        if (_mic != null)
+        {
+            return;
+        }
+
         if (Microphone.devices.Length == 0)
         {
             Debug.LogWarning("[EditorMicrophoneInputHandler] No microphone found.");
@@ -31,6 +36,8 @@ public class EditorMicrophoneInputHandler : IMicrophoneInputHandler
         }
 
         _mic = Microphone.Start(null, true, CLIP_DURATION_IN_SECONDS, SAMPLE_RATE_IN_FREQUENCY_HZ);
+        _lastPeak = 0f;
+        _lastRms = 0f;
 
         if (_mic == null)
         {
@@ -42,6 +49,19 @@ public class EditorMicrophoneInputHandler : IMicrophoneInputHandler
         _buffer = new float[_mic.samples];
         _lastPosition = 0;
         Debug.Log($"[EditorMicrophoneInputHandler] Started at {_mic.frequency} Hz, block {_blockSize} samples.");
+    }
+
+    public void Stop()
+    {
+        if (_mic == null)
+        {
+            return;
+        }
+
+        Microphone.End(null);
+        _mic = null;
+        _lastPeak = 0f;
+        _lastRms = 0f;
     }
 
     public bool IsReady()

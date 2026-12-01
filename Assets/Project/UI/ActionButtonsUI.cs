@@ -2,6 +2,8 @@
 
 public class ActionButtonsUI
 {
+    public const string USE_SENSORS = "Use sensors";
+
     public static bool HasButtons(ShapeFeatures features)
     {
         return (features & (ShapeFeatures.Clap | ShapeFeatures.Blow | ShapeFeatures.Light)) != 0;

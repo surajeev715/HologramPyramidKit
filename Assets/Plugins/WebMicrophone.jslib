@@ -9,6 +9,11 @@ var WebMicrophone = {
     $WebMicrophoneState: {
         context: null,
         ready: false,
+        // the microphone stream and the listener that resumes the audio, kept so WebMicrophone_Stop can release them
+        stream: null,
+        resume: null,
+        // counts every start and stop, so an answer to an old permission request is ignored
+        generation: 0,
         // loudest block since Unity's last read
         maxPeakSinceRead: 0,
         maxRmsSinceRead: 0,
@@ -32,6 +37,8 @@ var WebMicrophone = {
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
         var context = new AudioContextType();
         state.context = context;
+        state.generation++;
+        var generation = state.generation;
 
         if (!context.audioWorklet) {
             console.warn("[WebMicrophone] This browser does not support AudioWorklet, the microphone level is not available.");
@@ -74,6 +81,7 @@ var WebMicrophone = {
                 context.resume();
             }
         };
+        state.resume = resume;
         ["click", "touchstart", "keydown"].forEach(function (eventName) {
             document.addEventListener(eventName, resume);
         });
@@ -87,7 +95,17 @@ var WebMicrophone = {
             },
             video: false
         }).then(function (stream) {
+            //Switched off (or off and on again) while the browser was asking: this stream is not wanted anymore.
+            if (generation !== state.generation) {
+                stream.getTracks().forEach(function (track) { track.stop(); });
+                return;
+            }
+            state.stream = stream;
+
             return context.audioWorklet.addModule(workletUrl).then(function () {
+                if (generation !== state.generation) {
+                    return;
+                }
                 var blockSize = Math.round(context.sampleRate * 0.01);
                 var source = context.createMediaStreamSource(stream);
                 var levelNode = new AudioWorkletNode(context, "level-processor", {
@@ -119,6 +137,35 @@ var WebMicrophone = {
         }).catch(function (error) {
             console.warn("[WebMicrophone] No access to the microphone: " + error);
         });
+    },
+
+    //Releases the microphone, so the browser stops showing that it records. WebMicrophone_Start can be called again afterwards.
+    WebMicrophone_Stop: function () {
+        var state = WebMicrophoneState;
+        state.generation++;
+
+        if (state.stream) {
+            state.stream.getTracks().forEach(function (track) { track.stop(); });
+            state.stream = null;
+        }
+        if (state.resume) {
+            var resume = state.resume;
+            ["click", "touchstart", "keydown"].forEach(function (eventName) {
+                document.removeEventListener(eventName, resume);
+            });
+            state.resume = null;
+        }
+        if (state.context) {
+            state.context.close();
+            state.context = null;
+        }
+
+        state.ready = false;
+        state.maxPeakSinceRead = 0;
+        state.maxRmsSinceRead = 0;
+        state.blocksSinceRead = 0;
+        state.lastPeak = 0;
+        state.lastRms = 0;
     },
 
     //1 if the microphone is running, 0 otherwise (no permission yet, or waiting for a click).
