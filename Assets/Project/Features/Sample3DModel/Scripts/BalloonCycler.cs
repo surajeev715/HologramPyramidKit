@@ -1,12 +1,34 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 //Shows one balloon at a time and switches to another one with Select(), like the lion switches between its animations.
 public class BalloonCycler : MonoBehaviour, IShapeCycler
 {
+    [Serializable]
+    public class RecoloredBalloon
+    {
+        [Tooltip("The balloon that is shown, one from the balloons list.")]
+        public GameObject balloon;
+
+        [Tooltip("The balloon's material that is replaced.")]
+        public Material from;
+
+        [Tooltip("The material it is replaced with.")]
+        public Material to;
+    }
+
+    [Tooltip("Recolored balloons, listed before the balloons below.")]
+    public RecoloredBalloon[] recoloredBalloons = new RecoloredBalloon[0];
+
     [Tooltip("The balloons to switch between, in order. Only one of them is shown at a time.")]
     public GameObject[] balloons = new GameObject[0];
 
+    private const string NAME_PREFIX = "Balloon ";
+
     private int current = 0;
+
+    private readonly Dictionary<Renderer, Material[]> _originalMaterials = new Dictionary<Renderer, Material[]>();
 
     void OnEnable()
     {
@@ -17,7 +39,7 @@ public class BalloonCycler : MonoBehaviour, IShapeCycler
 
     public int Count
     {
-        get { return balloons.Length; }
+        get { return recoloredBalloons.Length + balloons.Length; }
     }
 
     public int CurrentIndex
@@ -27,17 +49,17 @@ public class BalloonCycler : MonoBehaviour, IShapeCycler
 
     public string CurrentName
     {
-        get { return balloons.Length > 0 ? balloons[current].name : ""; }
+        get { return NameAt(current); }
     }
 
     public string NameAt(int index)
     {
-        return index >= 0 && index < balloons.Length ? balloons[index].name : "";
+        return index >= 0 && index < Count ? NAME_PREFIX + (index + 1) : "";
     }
 
     public void Select(int index)
     {
-        if (index < 0 || index >= balloons.Length || index == current)
+        if (index < 0 || index >= Count || index == current)
         {
             return;
         }
@@ -48,9 +70,59 @@ public class BalloonCycler : MonoBehaviour, IShapeCycler
 
     void ShowCurrent()
     {
+        RestoreMaterials();
+
+        RecoloredBalloon recolored = current < recoloredBalloons.Length ? recoloredBalloons[current] : null;
+        GameObject shown = recolored != null ? recolored.balloon : BalloonAt(current - recoloredBalloons.Length);
+
         for (int i = 0; i < balloons.Length; i++)
         {
-            balloons[i].SetActive(i == current);
+            balloons[i].SetActive(balloons[i] == shown);
         }
+
+        if (recolored != null)
+        {
+            Recolor(recolored);
+        }
+    }
+
+    GameObject BalloonAt(int index)
+    {
+        return index >= 0 && index < balloons.Length ? balloons[index] : null;
+    }
+
+    void Recolor(RecoloredBalloon recolored)
+    {
+        foreach (Renderer renderer in recolored.balloon.GetComponentsInChildren<Renderer>(true))
+        {
+            Material[] materials = renderer.sharedMaterials;
+            bool isChanged = false;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                if (materials[i] == recolored.from)
+                {
+                    materials[i] = recolored.to;
+                    isChanged = true;
+                }
+            }
+
+            if (isChanged)
+            {
+                _originalMaterials[renderer] = renderer.sharedMaterials;
+                renderer.sharedMaterials = materials;
+            }
+        }
+    }
+
+    void RestoreMaterials()
+    {
+        foreach (KeyValuePair<Renderer, Material[]> original in _originalMaterials)
+        {
+            if (original.Key != null)
+            {
+                original.Key.sharedMaterials = original.Value;
+            }
+        }
+        _originalMaterials.Clear();
     }
 }

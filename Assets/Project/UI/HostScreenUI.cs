@@ -48,16 +48,21 @@ public class HostScreenUI
 
     private TextInputUI _textInputUI;
 
-    public HostScreenUI(ShapeSwitchUI shapeSwitchUI, RemoteLinkUI remoteLinkUI, SensorDebugUI debugUI, ActionButtonsUI actionButtonsUI, TextInputUI textInputUI)
+    private EffectButtonsUI _effectButtonsUI;
+
+    public HostScreenUI(ShapeSwitchUI shapeSwitchUI, RemoteLinkUI remoteLinkUI, SensorDebugUI debugUI, ActionButtonsUI actionButtonsUI, TextInputUI textInputUI,
+        EffectButtonsUI effectButtonsUI)
     {
         _shapeSwitchUI = shapeSwitchUI;
         _remoteLinkUI = remoteLinkUI;
         _debugUI = debugUI;
         _actionButtonsUI = actionButtonsUI;
         _textInputUI = textInputUI;
+        _effectButtonsUI = effectButtonsUI;
     }
 
-    public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features, TextController textController)
+    public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features, TextController textController,
+        EffectsContext effectsContext, SensorOptIn sensorOptIn)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -108,7 +113,7 @@ public class HostScreenUI
             Rect left = new Rect(margin - slide, margin, menuWidth, available);
             GUILayout.BeginArea(left);
             DrawMenu(cycler, spinning, textContext, remoteLink, isDebugVisible, isPicking, hasRemotes && !hasRemotesColumn,
-                menuWidth, listSpace, actionController, features, textController);
+                menuWidth, listSpace, actionController, features, textController, effectsContext, sensorOptIn);
             AddPanel(left);
             GUILayout.EndArea();
 
@@ -145,7 +150,8 @@ public class HostScreenUI
     }
 
     private void DrawMenu(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink,
-        bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace, ActionController actionController, ShapeFeatures features, TextController textController)
+        bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace, ActionController actionController, ShapeFeatures features, TextController textController,
+        EffectsContext effectsContext, SensorOptIn sensorOptIn)
     {
         GUILayoutOption rowHeight = GUILayout.Height(_theme.Row);
 
@@ -162,6 +168,14 @@ public class HostScreenUI
         _theme.Divider();
 
         _actionButtonsUI.Draw(_theme, actionController, features);
+        if (EffectButtonsUI.HasButtons(features))
+        {
+            if (ActionButtonsUI.HasButtons(features))
+            {
+                GUILayout.Space(_theme.Gap);
+            }
+            effectsContext.IsSnowing = _effectButtonsUI.Draw(_theme, effectsContext.IsSnowing, features);
+        }
 
         _theme.Divider();
 
@@ -171,6 +185,8 @@ public class HostScreenUI
         {
             GUILayout.Space(_theme.Gap);
             _theme.SectionLabel("Settings");
+            sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted);
+            GUILayout.Space(_theme.Gap);
             _isDebugVisible = _theme.SwitchRow("Sensor debug", isDebugVisible);
 
             if (hasRemotes)
@@ -185,7 +201,7 @@ public class HostScreenUI
     private static float MenuRows()
     {
         const float title = 1f + UITheme.GAP;
-        const float settings = UITheme.GAP + UITheme.SECTION_LABEL + 1f;
+        const float settings = UITheme.GAP + UITheme.SECTION_LABEL + 1f + UITheme.GAP + 1f;
         return 2f * UITheme.PADDING + title + ShapeSwitchUI.Rows() + settings;
     }
 

@@ -22,6 +22,10 @@ public static class ShapeFeatureDetector
         {
             features |= ShapeFeatures.Text;
         }
+        if (shape.GetComponentInChildren<SnowFall>() != null)
+        {
+            features |= ShapeFeatures.Snow;
+        }
         return features;
     }
 }

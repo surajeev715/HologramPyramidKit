@@ -58,14 +58,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30d76f29973400f4fa44fcccc79379e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BalloonCycler
+  recoloredBalloons:
+  - balloon: {fileID: 520713223684261138}
+    from: {fileID: 2100000, guid: c5e9ec917b94b814c8c2f4377c0a0f32, type: 2}
+    to: {fileID: 2100000, guid: 50cc2197f1352ea44ad6b924ad23540e, type: 2}
   balloons:
-  - {fileID: 2944482265542444660}
-  - {fileID: 5301233693013411691}
-  - {fileID: 7026628980541438948}
-  - {fileID: 3255884774797319489}
-  - {fileID: 5751891335909288537}
-  - {fileID: 3946676266042725807}
-  - {fileID: 2927541281494048078}
   - {fileID: 520713223684261138}
   - {fileID: 6061531399790246703}
   - {fileID: 186684072609927566}
@@ -80,6 +77,13 @@ MonoBehaviour:
   - {fileID: 7050079739189556174}
   - {fileID: 5154281082963058853}
   - {fileID: 1037596001581613948}
+  - {fileID: 2944482265542444660}
+  - {fileID: 5301233693013411691}
+  - {fileID: 7026628980541438948}
+  - {fileID: 3255884774797319489}
+  - {fileID: 5751891335909288537}
+  - {fileID: 3946676266042725807}
+  - {fileID: 2927541281494048078}
 --- !u!1001 &1324287983103967370
 PrefabInstance:
   m_ObjectHideFlags: 0

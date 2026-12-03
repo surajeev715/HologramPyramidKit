@@ -8,6 +8,7 @@ public enum ShapeFeatures
     Blow = 2,
     Light = 4,
     Text = 8,
+    Snow = 16,
 
-    All = Clap | Blow | Light | Text
+    All = Clap | Blow | Light | Text | Snow
 }

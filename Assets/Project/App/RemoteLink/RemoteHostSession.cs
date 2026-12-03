@@ -43,6 +43,7 @@ public class RemoteHostSession : IRemoteSession
     private int _sentVariantIndex = RemoteProtocol.NO_INDEX;
     private ShapeFeatures _sentFeatures;
     private bool _sentWordPerLine;
+    private bool _sentSnow;
     private int _sentShapeCount = -1;
     private int _sentVariantsShapeIndex = RemoteProtocol.NO_INDEX;
     private int _sentVariantCount = -1;
@@ -212,12 +213,15 @@ public class RemoteHostSession : IRemoteSession
         int variantIndex = _controls.CurrentVariantIndex;
         ShapeFeatures features = _controls.CurrentFeatures;
         bool wordPerLine = _controls.IsWordPerLine;
+        bool snow = _controls.IsSnowing;
         if (shape == _sentShape && spin == _sentSpin && variant == _sentVariant && shapeIndex == _sentShapeIndex
-            && variantIndex == _sentVariantIndex && features == _sentFeatures && wordPerLine == _sentWordPerLine)
+            && variantIndex == _sentVariantIndex && features == _sentFeatures && wordPerLine == _sentWordPerLine
+            && snow == _sentSnow)
         {
             return;
         }
         _sentWordPerLine = wordPerLine;
+        _sentSnow = snow;
         _sentShape = shape;
         _sentSpin = spin;
         _sentVariant = variant;
@@ -261,6 +265,7 @@ public class RemoteHostSession : IRemoteSession
         state.variantIndex = _controls.CurrentVariantIndex;
         state.features = (int)_controls.CurrentFeatures;
         state.wordPerLine = _controls.IsWordPerLine;
+        state.snow = _controls.IsSnowing;
         return state;
     }
 
@@ -289,6 +294,9 @@ public class RemoteHostSession : IRemoteSession
                 break;
             case RemoteCommand.SetWordPerLine:
                 _controls.SetWordPerLine(message.wordPerLine);
+                break;
+            case RemoteCommand.SetSnow:
+                _controls.SetSnowing(message.snow);
                 break;
         }
     }

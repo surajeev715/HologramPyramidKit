@@ -19,5 +19,10 @@ public class SensorController
         return context;
     }
 
+    public void Recalibrate()
+    {
+        _sensorHandler.Recalibrate();
+    }
+
 
 }

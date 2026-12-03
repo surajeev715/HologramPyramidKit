@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5187765816613741166}
   - component: {fileID: 6541487602893138678}
+  - component: {fileID: 4718301925564230811}
   m_Layer: 0
   m_Name: Snowman
   m_TagString: Untagged
@@ -45,6 +46,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 640ace8b0cb284a23a90b4d332867325, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CubeAnimation
+--- !u!114 &4718301925564230811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242930534843440077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6ed65eec78f425bb33967e3bd5a3a87, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SnowFall
+  flakeMaterial: {fileID: 2100000, guid: d7664fd6319543e9a7719638350d894f, type: 2}
+  topHeight: 0.8
+  bottomHeight: -0.55
+  areaHalfWidth: 0.6
+  flakesPerSecond: 50
+  minFallSpeed: 0.2
+  maxFallSpeed: 0.3
+  minFlakeSize: 0.02
+  maxFlakeSize: 0.04
+  drift: 0.08
+  driftFrequency: 0.5
 --- !u!1001 &6454070419669342723
 PrefabInstance:
   m_ObjectHideFlags: 0

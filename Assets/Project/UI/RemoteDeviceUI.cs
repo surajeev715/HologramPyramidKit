@@ -18,7 +18,8 @@ public class RemoteDeviceUI
 
     private const float HEADER = 1f + UITheme.SECTION_LABEL + UITheme.GAP;
     private const float CARD = 2f * UITheme.PADDING + UITheme.SECTION_LABEL;
-    private const float SENSORS_SECTION = UITheme.GAP + CARD + 1f;
+    private const float SENSORS_SECTION = UITheme.GAP + CARD + 1f + UITheme.GAP + 1f;
+    private const float EFFECTS_SECTION = UITheme.GAP + CARD + 1f;
     private const float TEXT_SECTION = UITheme.GAP + CARD + 1f + UITheme.GAP + 1f;
 
     private const float ROWS_ABOVE_LIST = HEADER + UITheme.PADDING + UITheme.SECTION_LABEL + 1f;
@@ -32,10 +33,11 @@ public class RemoteDeviceUI
     private readonly ObjectControlsUI _controls = new ObjectControlsUI();
     private readonly TextInputUI _textInput = new TextInputUI();
     private readonly ActionButtonsUI _actionButtonsUI = new ActionButtonsUI();
+    private readonly EffectButtonsUI _effectButtonsUI = new EffectButtonsUI();
 
     private float _connectedAmount;
 
-    public void Draw(RemoteLink link, TextController textController, ActionController actionController)
+    public void Draw(RemoteLink link, TextController textController, ActionController actionController, SensorOptIn sensorOptIn)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -52,6 +54,7 @@ public class RemoteDeviceUI
         bool isPicking = isConnected && _controls.IsPicking;
         ShapeFeatures features = device.HostFeatures;
         bool hasSensors = ActionButtonsUI.HasButtons(features);
+        bool hasEffects = EffectButtonsUI.HasButtons(features);
         bool hasText = (features & ShapeFeatures.Text) != 0;
 
         float pixelsPerCm = ScreenDpi.PixelsPerCm;
@@ -62,7 +65,7 @@ public class RemoteDeviceUI
         float row = ROW_HEIGHT_CM * pixelsPerCm;
         if (isConnected)
         {
-            float rows = ConnectedRows(hasSensors, hasText) * HEIGHT_SLACK;
+            float rows = ConnectedRows(hasSensors, hasEffects, hasText) * HEIGHT_SLACK;
             row = Mathf.Clamp(height / rows, MIN_ROW_HEIGHT_CM * pixelsPerCm, row);
         }
         _theme.Prepare(row);
@@ -89,6 +92,20 @@ public class RemoteDeviceUI
                 GUILayout.BeginVertical(_theme.Card);
                 _theme.SectionLabel("Sensors", "tap to trigger");
                 _actionButtonsUI.Draw(_theme, actionController, features);
+                GUILayout.Space(_theme.Gap);
+                sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted);
+                GUILayout.EndVertical();
+            }
+            if (!isPicking && hasEffects)
+            {
+                GUILayout.Space(_theme.Gap);
+                GUILayout.BeginVertical(_theme.Card);
+                _theme.SectionLabel("Effects", "tap to switch on or off");
+                bool isSnowing = _effectButtonsUI.Draw(_theme, device.IsHostSnowing, features);
+                if (isSnowing != device.IsHostSnowing)
+                {
+                    device.RequestSetSnowing(isSnowing);
+                }
                 GUILayout.EndVertical();
             }
             if (!isPicking && hasText)
@@ -183,12 +200,16 @@ public class RemoteDeviceUI
         GUILayout.EndVertical();
     }
 
-    private static float ConnectedRows(bool hasSensors, bool hasText)
+    private static float ConnectedRows(bool hasSensors, bool hasEffects, bool hasText)
     {
         float after = 0f;
         if (hasSensors)
         {
             after += SENSORS_SECTION;
+        }
+        if (hasEffects)
+        {
+            after += EFFECTS_SECTION;
         }
         if (hasText)
         {

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class TextRenderingScript : MonoBehaviour
 {
-    private const string STARTING_TEXT = "WRITE SOMETHING I got a script :)";
+    private const string STARTING_TEXT = "WRITE SOMETHING";
 
     private const float DEFAULT_SHAPE_RADIUS = 0.71f;
     private const float DEFAULT_SHAPE_HALF_HEIGHT = 0.5f;

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ShapeReactionDispatcher
 {
-    public void Dispatch(SensorContext sensorContext, TextContext textContext, GameObject gameObject, int selectedVariant)
+    public void Dispatch(SensorContext sensorContext, TextContext textContext, EffectsContext effectsContext, GameObject gameObject, int selectedVariant)
     {
         bool hasLightTrigger = sensorContext.HasLight;
         bool _hasBlowOccured = sensorContext.HasBlow;
@@ -38,6 +38,12 @@ public class ShapeReactionDispatcher
         if(script != null)
         {
             script.UpdateText(textContext.Text, textContext.IsWordPerLine);
+        }
+        
+        SnowFall snowFall = gameObject.GetComponentInChildren<SnowFall>();
+        if (snowFall != null)
+        {
+            snowFall.SetSnowing(effectsContext.IsSnowing);
         }
     }
 }

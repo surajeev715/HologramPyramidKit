@@ -4,16 +4,23 @@ using System.Runtime.InteropServices;
 public class WebMicrophoneInputHandler: IMicrophoneInputHandler
 {
     [DllImport("__Internal")] private static extern void WebMicrophone_Start();
+    [DllImport("__Internal")] private static extern void WebMicrophone_Stop();
     [DllImport("__Internal")] private static extern int WebMicrophone_IsReady();
     [DllImport("__Internal")] private static extern float WebMicrophone_GetLoudness();
     [DllImport("__Internal")] private static extern float WebMicrophone_GetRms();
 
     private float _LastRms;
 
-    public WebMicrophoneInputHandler()
+    public void Start()
     {
         //The browser shows the microphone permission prompt.
         WebMicrophone_Start();
+    }
+
+    public void Stop()
+    {
+        WebMicrophone_Stop();
+        _LastRms = 0f;
     }
 
     //Returns the peak, same as AndroidMicrophoneInputHandler. GetLoudness has to run before GetRms.

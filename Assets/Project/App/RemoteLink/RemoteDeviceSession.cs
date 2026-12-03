@@ -68,6 +68,7 @@ public class RemoteDeviceSession : IRemoteSession
     public string HostVariantName { get; private set; } = "";
     public IReadOnlyList<string> HostShapeNames => _shapeNames.Names;
     public bool IsHostWordPerLine { get; private set; }
+    public bool IsHostSnowing { get; private set; }
     public int HostShapeIndex { get; private set; } = RemoteProtocol.NO_INDEX;
     public int HostVariantIndex { get; private set; } = RemoteProtocol.NO_INDEX;
     public ShapeFeatures HostFeatures { get; private set; } = ShapeFeatures.None;
@@ -128,6 +129,13 @@ public class RemoteDeviceSession : IRemoteSession
     {
         RemoteMessage message = CreateCommand(RemoteCommand.SetWordPerLine);
         message.wordPerLine = value;
+        QueueCommand(message);
+    }
+
+    public void RequestSetSnowing(bool value)
+    {
+        RemoteMessage message = CreateCommand(RemoteCommand.SetSnow);
+        message.snow = value;
         QueueCommand(message);
     }
 
@@ -363,6 +371,7 @@ public class RemoteDeviceSession : IRemoteSession
                 HostVariantIndex = message.variantIndex;
                 HostFeatures = (ShapeFeatures)message.features;
                 IsHostWordPerLine = message.wordPerLine;
+                IsHostSnowing = message.snow;
                 break;
 
             case RemoteMessageType.Shapes:

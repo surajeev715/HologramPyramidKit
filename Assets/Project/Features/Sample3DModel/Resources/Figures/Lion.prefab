@@ -169,9 +169,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnimationCycler
   states:
   - Idle
-  - Idle Lie
-  - Idle LookAround
-  - Idle Sit
+  - Lie
+  - LookAround
+  - Sit
   - Jump
   - Run
   - Sleep
