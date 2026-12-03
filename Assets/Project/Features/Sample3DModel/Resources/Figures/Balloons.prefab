@@ -58,6 +58,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30d76f29973400f4fa44fcccc79379e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BalloonCycler
+  recoloredBalloons:
+  - balloon: {fileID: 520713223684261138}
+    from: {fileID: 2100000, guid: c5e9ec917b94b814c8c2f4377c0a0f32, type: 2}
+    to: {fileID: 2100000, guid: 50cc2197f1352ea44ad6b924ad23540e, type: 2}
   balloons:
   - {fileID: 520713223684261138}
   - {fileID: 6061531399790246703}
