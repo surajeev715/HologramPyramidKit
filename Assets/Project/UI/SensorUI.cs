@@ -12,7 +12,7 @@ public class SensorUI
         }
 
         GUILayout.BeginVertical();
-        theme.SectionLabel("Sensor Tips");
+        theme.SectionLabel("Sensor Tips", "BETA", theme.Beta);
 
         GUILayoutOption height = GUILayout.Height(theme.Row);
         bool isCalibrating = controller.IsRecalibrating();

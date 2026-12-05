@@ -96,7 +96,7 @@ public class RemoteDeviceUI
                 _theme.SectionLabel("Sensors", "tap to trigger");
                 _actionButtonsUI.Draw(_theme, actionController, features);
                 GUILayout.Space(_theme.Gap);
-                sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted);
+                sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted, "BETA", _theme.BetaInline);
                 GUILayout.Space(_theme.Gap);
                 _sensorUI.Draw(sensorOptIn.IsWanted, sensorController, _theme, features);
                 GUILayout.EndVertical();

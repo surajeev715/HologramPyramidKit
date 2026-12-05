@@ -188,7 +188,7 @@ public class HostScreenUI
         {
             GUILayout.Space(_theme.Gap);
             _theme.SectionLabel("Settings");
-            sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted);
+            sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted, "BETA", _theme.BetaInline);
             GUILayout.Space(_theme.Gap);
             _isDebugVisible = _theme.SwitchRow("Sensor debug", isDebugVisible);
             GUILayout.Space(_theme.Gap);
