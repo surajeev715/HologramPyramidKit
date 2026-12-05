@@ -133,7 +133,7 @@ GameObject:
   - component: {fileID: 405780360}
   - component: {fileID: 405780362}
   m_Layer: 0
-  m_Name: Switcher and Loader Initializer
+  m_Name: Main
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -180,9 +180,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShapeSwitcher
   shapes: []
   spinning: 1
-  soundThreshold: 0.4
-  soundCooldownSeconds: 0.3
-  _hasSoundOccured: 0
 --- !u!114 &405780361
 MonoBehaviour:
   m_ObjectHideFlags: 0

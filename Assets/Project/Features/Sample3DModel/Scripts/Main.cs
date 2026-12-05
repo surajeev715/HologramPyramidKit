@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
-public class InitializeSwitcherAndFiguresLoader : MonoBehaviour
+public class Main : MonoBehaviour
 
 {
     private FiguresLoader loader;
