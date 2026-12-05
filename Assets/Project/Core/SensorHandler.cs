@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 public class SensorHandler
 {
-    private readonly ClapSensor _clapSensor;
+    private readonly IClapSensor _clapSensor;
     private readonly BlowSensor _blowSensor;
     private readonly LightDomainSensor _lightSensor;
 
@@ -15,7 +15,7 @@ public class SensorHandler
     private bool _hasCalibrationBeenRequested;
 
 
-    public SensorHandler(ClapSensor clapSensor, BlowSensor blowSensor, LightDomainSensor lightSensor, BackgroundCalibrator calibrator)
+    public SensorHandler(IClapSensor clapSensor, BlowSensor blowSensor, LightDomainSensor lightSensor, BackgroundCalibrator calibrator)
     {
         _clapSensor = clapSensor;
         _blowSensor = blowSensor;
@@ -26,7 +26,8 @@ public class SensorHandler
 
     public static SensorHandler CreateHandler()
     {
-        return new SensorHandler(new ClapSensor(), new BlowSensor(), new LightDomainSensor(), new BackgroundCalibrator(new RmsCollector(CALIBRATION_DURATION_IN_SECONDS)));
+        ClapSensor sensor = new ClapSensor();
+        return new SensorHandler(new DoubleClapSensorDecorator(sensor), new BlowSensor(), new LightDomainSensor(), new BackgroundCalibrator(new RmsCollector(CALIBRATION_DURATION_IN_SECONDS)));
     }
 
     public void UpdateContext(float peak, float rms, float brightness, float now, SensorContext context)
