@@ -98,7 +98,7 @@ public class RemoteDeviceUI
                 GUILayout.Space(_theme.Gap);
                 sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted);
                 GUILayout.Space(_theme.Gap);
-                _sensorUI.Draw(sensorOptIn.IsWanted, sensorController, _theme);
+                _sensorUI.Draw(sensorOptIn.IsWanted, sensorController, _theme, features);
                 GUILayout.EndVertical();
             }
             if (!isPicking && hasEffects)

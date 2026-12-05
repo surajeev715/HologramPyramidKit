@@ -26,5 +26,8 @@ public class SensorController
 
     public bool IsRecalibrating() => _sensorHandler.IsReCalibrating();
 
+    public bool HasFirstClapHappened() => _sensorHandler.HasFirstClapHappened();
+
+    public bool HasSecondClapHappened() => _sensorHandler.HasSecondClapHappened();
 
 }

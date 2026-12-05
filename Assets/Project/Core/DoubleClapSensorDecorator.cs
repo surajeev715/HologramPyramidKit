@@ -1,12 +1,14 @@
-﻿
-public class DoubleClapSensorDecorator : IClapSensor
+﻿public class DoubleClapSensorDecorator : IClapSensor
 {
     private readonly IClapSensor _sensor;
     private const float MAX_DURATION_BETWEEN_CLAPS_IN_SECONDS = 1.0f;
     private const float MIN_DURATION_BETWEEN_CLAPS_IN_SECONDS = 0.2f;
+    private const float RESET_AFTER_DOUBLE_CLAP_IN_SECONDS = 1.0f;   
 
     private float _firstClapOccuredTimeInSeconds = 0.0f;
+    private float _secondClapOccuredTimeInSeconds = 0.0f;
     private bool _hasFirstClapOccured = false;
+    private bool _hasSecondClapOccured = false;
 
     public DoubleClapSensorDecorator(IClapSensor sensor)
     {
@@ -19,24 +21,34 @@ public class DoubleClapSensorDecorator : IClapSensor
         bool isClap = _sensor.Detect(ratioRmsToBackground, currentTimeInSeconds);
         bool result = false;
 
-        float durationSinceFirstClap = currentTimeInSeconds - _firstClapOccuredTimeInSeconds;
+        //A finished double clap stays visible for a moment, then both claps are reset.   ← new
+        if (_hasSecondClapOccured && currentTimeInSeconds - _secondClapOccuredTimeInSeconds > RESET_AFTER_DOUBLE_CLAP_IN_SECONDS)
+        {
+            _hasFirstClapOccured = false;
+            _hasSecondClapOccured = false;
+        }
 
-        if (_hasFirstClapOccured && _isTooLateForSecondClap(durationSinceFirstClap))
+        float durationSinceFirstClap = currentTimeInSeconds - _firstClapOccuredTimeInSeconds;
+        bool isWaitingForSecondClap = _hasFirstClapOccured && !_hasSecondClapOccured;
+
+        if (isWaitingForSecondClap && _isTooLateForSecondClap(durationSinceFirstClap))
         {
             //Waited too long: forget the first clap.
             _hasFirstClapOccured = false;
-            _firstClapOccuredTimeInSeconds = 0.0f;
+            isWaitingForSecondClap = false;
         }
 
-        if (isClap && !_hasFirstClapOccured)
+        if (isClap && !isWaitingForSecondClap)
         {
+            //Start a new round (also after a finished double clap).
             _hasFirstClapOccured = true;
+            _hasSecondClapOccured = false;
             _firstClapOccuredTimeInSeconds = currentTimeInSeconds;
         }
-        else if (isClap && _hasFirstClapOccured && _isValidDurationBetweenClaps(durationSinceFirstClap))
+        else if (isClap && isWaitingForSecondClap && _isValidDurationBetweenClaps(durationSinceFirstClap))
         {
-            _hasFirstClapOccured = false;
-            _firstClapOccuredTimeInSeconds = 0.0f;
+            _hasSecondClapOccured = true;
+            _secondClapOccuredTimeInSeconds = currentTimeInSeconds;   // ← new
             result = true;
         }
         //A clap that comes too fast after the first one is ignored, the first clap stays.
@@ -49,4 +61,8 @@ public class DoubleClapSensorDecorator : IClapSensor
 
     private bool _isTooLateForSecondClap(float durationInSeconds) =>
         durationInSeconds > MAX_DURATION_BETWEEN_CLAPS_IN_SECONDS;
+
+    public bool HasFirstClapHappened() => _hasFirstClapOccured;
+
+    public bool HasSecondClapHappened() => _hasSecondClapOccured;
 }

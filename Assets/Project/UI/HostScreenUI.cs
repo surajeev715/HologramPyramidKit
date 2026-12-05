@@ -192,7 +192,7 @@ public class HostScreenUI
             GUILayout.Space(_theme.Gap);
             _isDebugVisible = _theme.SwitchRow("Sensor debug", isDebugVisible);
             GUILayout.Space(_theme.Gap);
-            _sensorUI.Draw(sensorOptIn.IsWanted, sensorController, _theme);
+            _sensorUI.Draw(sensorOptIn.IsWanted, sensorController, _theme, features);
 
             if (hasRemotes)
             {

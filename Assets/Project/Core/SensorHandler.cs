@@ -1,10 +1,7 @@
-using System.Runtime.CompilerServices;
-using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class SensorHandler
 {
-    private readonly IClapSensor _clapSensor;
+    private readonly DoubleClapSensorDecorator _clapSensor;
     private readonly BlowSensor _blowSensor;
     private readonly LightDomainSensor _lightSensor;
 
@@ -15,7 +12,7 @@ public class SensorHandler
     private bool _hasCalibrationBeenRequested;
 
 
-    public SensorHandler(IClapSensor clapSensor, BlowSensor blowSensor, LightDomainSensor lightSensor, BackgroundCalibrator calibrator)
+    public SensorHandler(DoubleClapSensorDecorator clapSensor, BlowSensor blowSensor, LightDomainSensor lightSensor, BackgroundCalibrator calibrator)
     {
         _clapSensor = clapSensor;
         _blowSensor = blowSensor;
@@ -42,13 +39,7 @@ public class SensorHandler
             bool hasBlowOccured = _blowSensor.Detect(rmsToBackground, now);
             bool hasLightTrigger = false;
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        hasLightTrigger = _lightSensor.DetectLux(luxMeasured);
-#endif
-
-#if (UNITY_WEBGL || UNITY_EDITOR)
             hasLightTrigger = _lightSensor.DetectBrightness(brightness);
-#endif
             context.SetToNonCalibrationContext();
             context.HasBlow = hasBlowOccured;
             context.HasClap = hasClapOccured;
@@ -82,4 +73,8 @@ public class SensorHandler
     }
 
     public bool IsReCalibrating() => _calibrator.IsCalibrating;
+
+    public bool HasFirstClapHappened() => _clapSensor.HasFirstClapHappened();
+
+    public bool HasSecondClapHappened() => _clapSensor.HasSecondClapHappened();
 }
