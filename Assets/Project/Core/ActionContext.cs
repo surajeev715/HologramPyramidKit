@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class SensorContext
+public class ActionContext
 {
     public bool HasClap { get; set; }
     public bool HasBlow { get; set; }
@@ -9,7 +9,7 @@ public class SensorContext
     public bool IsCalibrating { get; set; }
     // later: brightness, loudness, whatever new inputs you add
 
-    public SensorContext(bool hasClap, bool hasBlow, bool hasLight, bool isCalibrating)
+    public ActionContext(bool hasClap, bool hasBlow, bool hasLight, bool isCalibrating)
     {
         HasClap = hasClap;
         HasBlow = hasBlow;
@@ -17,7 +17,7 @@ public class SensorContext
         IsCalibrating = isCalibrating;
     }
 
-    public SensorContext() : this(false, false, false, false)
+    public ActionContext() : this(false, false, false, false)
     {
     }
 
@@ -34,8 +34,8 @@ public class SensorContext
         IsCalibrating = false;
     }
 
-    public SensorContext Copy()
+    public ActionContext Copy()
     {
-        return new SensorContext(HasClap, HasBlow, HasLight, IsCalibrating);
+        return new ActionContext(HasClap, HasBlow, HasLight, IsCalibrating);
     }
 }

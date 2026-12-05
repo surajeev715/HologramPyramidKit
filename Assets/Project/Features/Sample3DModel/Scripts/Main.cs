@@ -14,7 +14,7 @@ public class Main : MonoBehaviour
 
     private ActionController _actionController;
 
-    private SensorOptIn _sensorOptIn;
+    private SensorOptInController _sensorOptInController;
 
     private SensorController _sensorController;
 
@@ -86,7 +86,7 @@ public class Main : MonoBehaviour
     {
         if (IsRemote())
         {
-            _remoteDeviceUI.Draw(_remoteLink, _textController, _actionController, _sensorOptIn, _sensorController);
+            _remoteDeviceUI.Draw(_remoteLink, _textController, _actionController, _sensorOptInController, _sensorController);
             return;
         }
 
@@ -109,7 +109,7 @@ public class Main : MonoBehaviour
 
         bool spinning = switcher.spinning;
         GameObject currentShape = switcher.GetCurrentShape();
-        _hostScreenUI.Draw(cycler, spinning, _remoteLink, debugData, _actionController, ShapeFeatureDetector.Detect(currentShape), _textController, _effectsContext, _sensorOptIn, _sensorController);
+        _hostScreenUI.Draw(cycler, spinning, _remoteLink, debugData, _actionController, ShapeFeatureDetector.Detect(currentShape), _textController, _effectsContext, _sensorOptInController, _sensorController);
     }
 
     private bool IsRemote() => _remoteDeviceUI != null;
@@ -125,7 +125,7 @@ public class Main : MonoBehaviour
         _actionController = new ActionController(sensorContextService, lastActionTimeService);
         _sensorController = new SensorController();
         _measurementController = new MeasurementController();
-        _sensorOptIn = new SensorOptIn(_measurementController, _sensorController);
+        _sensorOptInController = new SensorOptInController(_measurementController, _sensorController);
         _textController = new TextController(_textContext);
 
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -153,26 +153,16 @@ public class Main : MonoBehaviour
         _remoteLink?.ProcessIncoming(Time.unscaledTime);
 
         //Sensors are opt-in: without them nothing is measured and only the buttons count
-        _sensorOptIn.Apply();
+        _sensorOptInController.Apply();
 
         //Measurements
         MeasurementContext measurements = _measurementController.Measure();
 
         //Sensor COntroller
-        SensorContext sensorContext = _sensorOptIn.Decide(measurements, Time.time, _actionController.GetContext());
+        ActionContext actionContext = _sensorOptInController.Decide(measurements, Time.time, _actionController.GetContext());
 
         //Text Context
         TextContext textContext = _textController.GetContext();
-
-
-
-        //Host: adds what the remotes detected. Remote: sends what was just detected to the host.
-        _remoteLink?.Apply(sensorContext, _textContext, Time.unscaledTime);
-
-        //Updates Context of the Controller
-        sensorContext = _actionController.UpdateContext(sensorContext, Time.time);
-        _actionController.Tick(Time.time);
-        _textController.SetContext(_textContext);
 
         //for debugging
         holdTimer -= Time.deltaTime;
@@ -183,13 +173,20 @@ public class Main : MonoBehaviour
         heldRms = Mathf.Max(heldRms, measurements.Rms);
 
 
+        //Host: adds what the remotes detected. Remote: sends what was just detected to the host.
+        _remoteLink?.Apply(actionContext, _textContext, Time.unscaledTime);
+
+        //Updates Context of the Controller
+        actionContext = _actionController.UpdateContext(actionContext, Time.time);
+        _actionController.Tick(Time.time);
+        _textController.SetContext(_textContext);
 
         //A remote has no shapes on screen that could react, its results went to the host above.
         if (!IsRemote())
         {
             //The variant dropdown was drawn in OnGUI() after the last frame
             _selectedVariant = _shapeSwitchUI.ConsumeSelectedVariant();
-            _dispatcher.Dispatch(sensorContext, _textContext, _effectsContext, switcher.GetCurrentShape(), _selectedVariant);
+            _dispatcher.Dispatch(actionContext, _textContext, _effectsContext, switcher.GetCurrentShape(), _selectedVariant);
         }
 
         _actionController.ResetActions(Time.time);

@@ -65,7 +65,7 @@ public class HostScreenUI
     }
 
     public void Draw(IShapeCycler cycler, bool spinning,RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features, TextController textController,
-        EffectsContext effectsContext, SensorOptIn sensorOptIn, SensorController sensorController)
+        EffectsContext effectsContext, SensorOptInController sensorOptIn, SensorController sensorController)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -154,7 +154,7 @@ public class HostScreenUI
 
     private void DrawMenu(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink,
         bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace, ActionController actionController, ShapeFeatures features, TextController textController,
-        EffectsContext effectsContext, SensorOptIn sensorOptIn, SensorController sensorController)
+        EffectsContext effectsContext, SensorOptInController sensorOptIn, SensorController sensorController)
     {
         GUILayoutOption rowHeight = GUILayout.Height(_theme.Row);
 

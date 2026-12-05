@@ -8,9 +8,9 @@ public class SensorController
     private readonly SensorHandler _sensorHandler = SensorHandler.CreateHandler();
 
 
-    public SensorContext EvaluateMeasurementsAndDecideAction(float peak, float rms, float brightness, float now, SensorContext pressed)
+    public ActionContext EvaluateMeasurementsAndDecideAction(float peak, float rms, float brightness, float now, ActionContext pressed)
     {
-        SensorContext context = new SensorContext();
+        ActionContext context = new ActionContext();
         _sensorHandler.UpdateContext(peak, rms, brightness, now, context);  
 
         context.HasClap |= pressed.HasClap;

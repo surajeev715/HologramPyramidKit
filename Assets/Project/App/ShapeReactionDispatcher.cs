@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ShapeReactionDispatcher
 {
-    public void Dispatch(SensorContext sensorContext, TextContext textContext, EffectsContext effectsContext, GameObject gameObject, int selectedVariant)
+    public void Dispatch(ActionContext sensorContext, TextContext textContext, EffectsContext effectsContext, GameObject gameObject, int selectedVariant)
     {
         bool hasLightTrigger = sensorContext.HasLight;
         bool _hasBlowOccured = sensorContext.HasBlow;

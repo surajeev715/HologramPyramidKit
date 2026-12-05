@@ -12,35 +12,6 @@ public class ShapeSwitcher : MonoBehaviour
 
     private int current = 0;
 
-     private float heldPeak, heldRms, holdTimer, crest, crestAtPeak;
-
-    private ShapeSwitchUI _shapeSwitchUI;
-
-
-    private ShapeReactionDispatcher _dispatcher;
-
-
-    private TextContext _textContext;
-
-    private EffectsContext _effectsContext;
-
-
-    private int _selectedVariant = RemoteProtocol.NO_INDEX;
-
-    //Only set in the web build, other platforms have no remote link.
-    private RemoteLink _remoteLink;
-
-    //Only set when this device joined a host as a remote. It then shows no hologram, only the remote's buttons.
-    private RemoteDeviceUI _remoteDeviceUI;
-
-    //ActionController
-    private ActionController _actionController;
-
-    private MeasurementController _measurementController;
-
-    private SensorOptIn _sensorOptIn;
-
-    private TextController _textController;
 
     public void SetShapes(List<GameObject> shapes)
     {

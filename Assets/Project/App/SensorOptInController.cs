@@ -1,4 +1,4 @@
-public class SensorOptIn
+public class SensorOptInController
 {
     private readonly MeasurementController _measurements;
     private readonly SensorController _sensors;
@@ -7,7 +7,7 @@ public class SensorOptIn
 
     public bool IsWanted { get; set; }
 
-    public SensorOptIn(MeasurementController measurements, SensorController sensors)
+    public SensorOptInController(MeasurementController measurements, SensorController sensors)
     {
         _measurements = measurements;
         _sensors = sensors;
@@ -25,7 +25,7 @@ public class SensorOptIn
         }
     }
 
-    public SensorContext Decide(MeasurementContext measurements, float now, SensorContext pressed)
+    public ActionContext Decide(MeasurementContext measurements, float now, ActionContext pressed)
     {
         bool isReady = _measurements.IsMicrophoneReady;
         if (isReady && !_isDetecting)
@@ -36,7 +36,7 @@ public class SensorOptIn
 
         if (!isReady)
         {
-            return new SensorContext(pressed.HasClap, pressed.HasBlow, pressed.HasLight, false);
+            return new ActionContext(pressed.HasClap, pressed.HasBlow, pressed.HasLight, false);
         }
         return _sensors.EvaluateMeasurementsAndDecideAction(measurements.Peak, measurements.Rms, measurements.Brightness, now, pressed);
     }
