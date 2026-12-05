@@ -80,4 +80,6 @@ public class SensorHandler
     {
         _hasCalibrationBeenRequested = true;
     }
+
+    public bool IsReCalibrating() => _calibrator.IsCalibrating;
 }

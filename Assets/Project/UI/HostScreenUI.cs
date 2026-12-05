@@ -50,8 +50,10 @@ public class HostScreenUI
 
     private EffectButtonsUI _effectButtonsUI;
 
+    private SensorUI _sensorUI;
+
     public HostScreenUI(ShapeSwitchUI shapeSwitchUI, RemoteLinkUI remoteLinkUI, SensorDebugUI debugUI, ActionButtonsUI actionButtonsUI, TextInputUI textInputUI,
-        EffectButtonsUI effectButtonsUI)
+        EffectButtonsUI effectButtonsUI, SensorUI sensorUI)
     {
         _shapeSwitchUI = shapeSwitchUI;
         _remoteLinkUI = remoteLinkUI;
@@ -59,10 +61,11 @@ public class HostScreenUI
         _actionButtonsUI = actionButtonsUI;
         _textInputUI = textInputUI;
         _effectButtonsUI = effectButtonsUI;
+        _sensorUI = sensorUI;
     }
 
-    public void Draw(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features, TextController textController,
-        EffectsContext effectsContext, SensorOptIn sensorOptIn)
+    public void Draw(IShapeCycler cycler, bool spinning,RemoteLink remoteLink, SensorDebugData debugData, ActionController actionController, ShapeFeatures features, TextController textController,
+        EffectsContext effectsContext, SensorOptIn sensorOptIn, SensorController sensorController)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -112,8 +115,8 @@ public class HostScreenUI
 
             Rect left = new Rect(margin - slide, margin, menuWidth, available);
             GUILayout.BeginArea(left);
-            DrawMenu(cycler, spinning, textContext, remoteLink, isDebugVisible, isPicking, hasRemotes && !hasRemotesColumn,
-                menuWidth, listSpace, actionController, features, textController, effectsContext, sensorOptIn);
+            DrawMenu(cycler, spinning, textController.GetContext(), remoteLink, isDebugVisible, isPicking, hasRemotes && !hasRemotesColumn,
+                menuWidth, listSpace, actionController, features, textController, effectsContext, sensorOptIn,sensorController);
             AddPanel(left);
             GUILayout.EndArea();
 
@@ -151,7 +154,7 @@ public class HostScreenUI
 
     private void DrawMenu(IShapeCycler cycler, bool spinning, TextContext textContext, RemoteLink remoteLink,
         bool isDebugVisible, bool isPicking, bool hasRemotes, float menuWidth, float listSpace, ActionController actionController, ShapeFeatures features, TextController textController,
-        EffectsContext effectsContext, SensorOptIn sensorOptIn)
+        EffectsContext effectsContext, SensorOptIn sensorOptIn, SensorController sensorController)
     {
         GUILayoutOption rowHeight = GUILayout.Height(_theme.Row);
 
@@ -188,6 +191,8 @@ public class HostScreenUI
             sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted);
             GUILayout.Space(_theme.Gap);
             _isDebugVisible = _theme.SwitchRow("Sensor debug", isDebugVisible);
+            GUILayout.Space(_theme.Gap);
+            _sensorUI.Draw(sensorOptIn.IsWanted, sensorController, _theme);
 
             if (hasRemotes)
             {
@@ -195,6 +200,7 @@ public class HostScreenUI
                 _remoteLinkUI.Draw(_theme, remoteLink, menuWidth - 2f * _theme.Padding);
             }
         }
+
         GUILayout.EndVertical();
     }
 

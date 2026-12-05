@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -35,9 +36,11 @@ public class RemoteDeviceUI
     private readonly ActionButtonsUI _actionButtonsUI = new ActionButtonsUI();
     private readonly EffectButtonsUI _effectButtonsUI = new EffectButtonsUI();
 
+    private readonly SensorUI _sensorUI = new SensorUI();
+
     private float _connectedAmount;
 
-    public void Draw(RemoteLink link, TextController textController, ActionController actionController, SensorOptIn sensorOptIn)
+    public void Draw(RemoteLink link, TextController textController, ActionController actionController, SensorOptIn sensorOptIn, SensorController sensorController)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;
@@ -53,7 +56,7 @@ public class RemoteDeviceUI
         IReadOnlyList<string> variantNames = device.HostVariantNames;
         bool isPicking = isConnected && _controls.IsPicking;
         ShapeFeatures features = device.HostFeatures;
-        bool hasSensors = ActionButtonsUI.HasButtons(features);
+        bool hasActions = ActionButtonsUI.HasButtons(features);
         bool hasEffects = EffectButtonsUI.HasButtons(features);
         bool hasText = (features & ShapeFeatures.Text) != 0;
 
@@ -65,7 +68,7 @@ public class RemoteDeviceUI
         float row = ROW_HEIGHT_CM * pixelsPerCm;
         if (isConnected)
         {
-            float rows = ConnectedRows(hasSensors, hasEffects, hasText) * HEIGHT_SLACK;
+            float rows = ConnectedRows(hasActions, hasEffects, hasText) * HEIGHT_SLACK;
             row = Mathf.Clamp(height / rows, MIN_ROW_HEIGHT_CM * pixelsPerCm, row);
         }
         _theme.Prepare(row);
@@ -86,7 +89,7 @@ public class RemoteDeviceUI
 
             DrawHologramCard(device, shapeNames, variantNames, listSpace);
 
-            if (!isPicking && hasSensors)
+            if (!isPicking && hasActions)
             {
                 GUILayout.Space(_theme.Gap);
                 GUILayout.BeginVertical(_theme.Card);
@@ -94,6 +97,8 @@ public class RemoteDeviceUI
                 _actionButtonsUI.Draw(_theme, actionController, features);
                 GUILayout.Space(_theme.Gap);
                 sensorOptIn.IsWanted = _theme.SwitchRow(ActionButtonsUI.USE_SENSORS, sensorOptIn.IsWanted);
+                GUILayout.Space(_theme.Gap);
+                _sensorUI.Draw(sensorOptIn.IsWanted, sensorController, _theme);
                 GUILayout.EndVertical();
             }
             if (!isPicking && hasEffects)

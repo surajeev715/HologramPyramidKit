@@ -24,5 +24,7 @@ public class SensorController
         _sensorHandler.Recalibrate();
     }
 
+    public bool IsRecalibrating() => _sensorHandler.IsReCalibrating();
+
 
 }
