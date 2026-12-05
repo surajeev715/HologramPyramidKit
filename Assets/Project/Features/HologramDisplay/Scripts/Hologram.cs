@@ -44,6 +44,7 @@ public class Hologram : MonoBehaviour
 
     RenderTexture[] viewTextures;
     Material viewMaterial;
+    private const int BACKGROUND_CAMERA = 0;
 
     void OnValidate()
     {
@@ -376,5 +377,34 @@ public class Hologram : MonoBehaviour
         System.Reflection.MethodInfo GetSizeOfMainGameView = T.GetMethod("GetSizeOfMainGameView", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
         System.Object Res = GetSizeOfMainGameView.Invoke(null, null);
         return (Vector2)Res;
+    }
+
+    public void Hide()
+    {
+        if (this == null)
+        {
+            return;
+        }
+
+        //Stops the four views and the center square from being drawn.
+        enabled = false;
+
+        //The first camera only clears the screen and stays on, the view cameras have nothing to render anymore.
+        for (int i = 0; i < cameras.Length; i++)
+        {
+            if (cameras[i] == null)
+            {
+                continue;
+            }
+
+            if (i == BACKGROUND_CAMERA)
+            {
+                cameras[i].backgroundColor = Color.black;
+            }
+            else
+            {
+                cameras[i].enabled = false;
+            }
+        }
     }
 }

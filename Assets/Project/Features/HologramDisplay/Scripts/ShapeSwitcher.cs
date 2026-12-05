@@ -13,14 +13,9 @@ public class ShapeSwitcher : MonoBehaviour
     private int current = 0;
 
      private float heldPeak, heldRms, holdTimer, crest, crestAtPeak;
-     private float gate = 0.17f;  
-     private float lastDuration; 
 
     private ShapeSwitchUI _shapeSwitchUI;
 
-     private SensorDebugUI _debugUI;
-
-    private HostScreenUI _hostScreenUI;
 
     private ShapeReactionDispatcher _dispatcher;
 
@@ -34,7 +29,6 @@ public class ShapeSwitcher : MonoBehaviour
 
     //Only set in the web build, other platforms have no remote link.
     private RemoteLink _remoteLink;
-    private RemoteLinkUI _remoteLinkUI;
 
     //Only set when this device joined a host as a remote. It then shows no hologram, only the remote's buttons.
     private RemoteDeviceUI _remoteDeviceUI;
@@ -42,15 +36,9 @@ public class ShapeSwitcher : MonoBehaviour
     //ActionController
     private ActionController _actionController;
 
-    private SensorController _sensorController;
-
     private MeasurementController _measurementController;
 
     private SensorOptIn _sensorOptIn;
-
-    private SensorContextService sensorContextService;
-
-    private LastActionTimeService lastActionTimeService;
 
     private TextController _textController;
 
@@ -73,33 +61,6 @@ public class ShapeSwitcher : MonoBehaviour
         }
         Show(0);
         SetSpinning(spinning);
-        _shapeSwitchUI = new ShapeSwitchUI(this);
-        _dispatcher = new ShapeReactionDispatcher();
-        _textContext = new TextContext("Connect and Write");
-        _effectsContext = new EffectsContext();
-        sensorContextService = new SensorContextService();
-        lastActionTimeService = new LastActionTimeService();
-        _actionController = new ActionController(sensorContextService, lastActionTimeService);
-        _sensorController = new SensorController();
-        _measurementController = new MeasurementController();
-        _sensorOptIn = new SensorOptIn(_measurementController, _sensorController);
-        _textController = new TextController(_textContext);
-
-#if UNITY_WEBGL && !UNITY_EDITOR
-        WebRemoteLinkPlatform remoteLinkPlatform = new WebRemoteLinkPlatform();
-        _remoteLink = new RemoteLink(remoteLinkPlatform, Application.absoluteURL, Application.streamingAssetsPath, new ShapeSwitcherControls(this, _textContext, _effectsContext));
-        if (_remoteLink.IsRemote)
-        {
-            _remoteDeviceUI = new RemoteDeviceUI();
-            RemoteScreen.HideHologram(shapes);
-        }
-        else
-        {
-            _remoteLinkUI = new RemoteLinkUI(remoteLinkPlatform);
-        }
-#endif
-        _debugUI = new SensorDebugUI();
-        _hostScreenUI = new HostScreenUI(_shapeSwitchUI, _remoteLinkUI, _debugUI, new ActionButtonsUI(), new TextInputUI(), new EffectButtonsUI(), new SensorUI());
     }
 
     public void Show(int index)
@@ -142,91 +103,20 @@ public class ShapeSwitcher : MonoBehaviour
     }
 
     public int CurrentIndex => current;
-
-    void OnGUI()
+    public IShapeCycler GetCyclerOfCurrentShape()
     {
-        if (_remoteDeviceUI != null)
-        {
-            _remoteDeviceUI.Draw(_remoteLink, _textController, _actionController, _sensorOptIn, _sensorController);
-            return;
-        }
-
-        if (shapes == null || shapes.Count == 0 || current >= shapes.Count || shapes[current] == null)
-        {
-            return;
-        }
-
-        IShapeCycler cycler = shapes[current].GetComponentInChildren<IShapeCycler>();
-
-        MeasurementContext previousMeasurements = _measurementController.GetPreviousMeasurement();
-        SensorDebugData debugData = new SensorDebugData
-        {
-            Peak = previousMeasurements.Peak,
-            HeldPeak = heldPeak,
-            Rms = previousMeasurements.Rms,
-            HeldRms = heldRms,
-            Crest = crest,
-            CrestAtPeak = crestAtPeak,
-            LastDuration = lastDuration,
-            Gate = gate,
-            Brightness = previousMeasurements.Brightness,
-            Context = _actionController.GetContext()
-        };
-
-        _hostScreenUI.Draw(cycler, spinning, _remoteLink, debugData, _actionController, ShapeFeatureDetector.Detect(shapes[current]), _textController, _effectsContext, _sensorOptIn, _sensorController);
+        return shapes[current].GetComponentInChildren<IShapeCycler>();
     }
 
-    public void RunSensor()
+    public void HideShapes()
     {
-        if ( shapes == null || current >= shapes.Count || shapes[current] == null)
+        foreach (GameObject shape in shapes)
         {
-            Debug.Log("Runsensor failed");
-            return;
+            if (shape != null)
+            {
+                shape.SetActive(false);
+            }
         }
-
-        //Messages from other devices that arrived since the last frame
-        _remoteLink?.ProcessIncoming(Time.unscaledTime);
-
-        //Sensors are opt-in: without them nothing is measured and only the buttons count
-        _sensorOptIn.Apply();
-
-        //Measurements
-        MeasurementContext measurements = _measurementController.Measure();
-
-        //Sensor COntroller
-        SensorContext sensorContext = _sensorOptIn.Decide(measurements, Time.time, _actionController.GetContext());
-
-        //Text Context
-        TextContext textContext = _textController.GetContext();
-
-
-
-        //Host: adds what the remotes detected. Remote: sends what was just detected to the host.
-        _remoteLink?.Apply(sensorContext, _textContext, Time.unscaledTime);
-
-        //Updates Context of the Controller
-        sensorContext = _actionController.UpdateContext(sensorContext, Time.time);
-        _actionController.Tick(Time.time);
-        _textController.SetContext(_textContext);
-
-        //for debugging
-        holdTimer -= Time.deltaTime;
-        if (holdTimer <= 0f) { heldPeak = 0f; heldRms = 0f; holdTimer = 2f; }
-        if (measurements.Peak > heldPeak)          // new loudest moment in this 2 s window
-            crestAtPeak = crest;
-        heldPeak = Mathf.Max(heldPeak, measurements.Peak);
-        heldRms  = Mathf.Max(heldRms, measurements.Rms);
-
-
-
-        //A remote has no shapes on screen that could react, its results went to the host above.
-        if (_remoteDeviceUI == null)
-        {
-            //The variant dropdown was drawn in OnGUI() after the last frame
-            _selectedVariant = _shapeSwitchUI.ConsumeSelectedVariant();
-            _dispatcher.Dispatch(sensorContext, _textContext, _effectsContext, shapes[current], _selectedVariant);
-        }
-
-        _actionController.ResetActions(Time.time);
     }
+
 }
