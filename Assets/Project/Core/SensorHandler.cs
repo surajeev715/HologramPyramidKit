@@ -1,10 +1,7 @@
-using System.Runtime.CompilerServices;
-using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class SensorHandler
 {
-    private readonly ClapSensor _clapSensor;
+    private readonly DoubleClapSensorDecorator _clapSensor;
     private readonly BlowSensor _blowSensor;
     private readonly LightDomainSensor _lightSensor;
 
@@ -15,7 +12,7 @@ public class SensorHandler
     private bool _hasCalibrationBeenRequested;
 
 
-    public SensorHandler(ClapSensor clapSensor, BlowSensor blowSensor, LightDomainSensor lightSensor, BackgroundCalibrator calibrator)
+    public SensorHandler(DoubleClapSensorDecorator clapSensor, BlowSensor blowSensor, LightDomainSensor lightSensor, BackgroundCalibrator calibrator)
     {
         _clapSensor = clapSensor;
         _blowSensor = blowSensor;
@@ -26,7 +23,8 @@ public class SensorHandler
 
     public static SensorHandler CreateHandler()
     {
-        return new SensorHandler(new ClapSensor(), new BlowSensor(), new LightDomainSensor(), new BackgroundCalibrator(new RmsCollector(CALIBRATION_DURATION_IN_SECONDS)));
+        ClapSensor sensor = new ClapSensor();
+        return new SensorHandler(new DoubleClapSensorDecorator(sensor), new BlowSensor(), new LightDomainSensor(), new BackgroundCalibrator(new RmsCollector(CALIBRATION_DURATION_IN_SECONDS)));
     }
 
     public void UpdateContext(float peak, float rms, float brightness, float now, SensorContext context)
@@ -41,13 +39,7 @@ public class SensorHandler
             bool hasBlowOccured = _blowSensor.Detect(rmsToBackground, now);
             bool hasLightTrigger = false;
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        hasLightTrigger = _lightSensor.DetectLux(luxMeasured);
-#endif
-
-#if (UNITY_WEBGL || UNITY_EDITOR)
             hasLightTrigger = _lightSensor.DetectBrightness(brightness);
-#endif
             context.SetToNonCalibrationContext();
             context.HasBlow = hasBlowOccured;
             context.HasClap = hasClapOccured;
@@ -79,4 +71,10 @@ public class SensorHandler
     {
         _hasCalibrationBeenRequested = true;
     }
+
+    public bool IsReCalibrating() => _calibrator.IsCalibrating;
+
+    public bool HasFirstClapHappened() => _clapSensor.HasFirstClapHappened();
+
+    public bool HasSecondClapHappened() => _clapSensor.HasSecondClapHappened();
 }

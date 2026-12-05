@@ -77,12 +77,18 @@ public class UITheme
 
     public GUIStyle Error { get; private set; }
 
+    public GUIStyle Beta { get; private set; }         
+    public GUIStyle BetaCaption { get; private set; }  
+
     private readonly List<Texture2D> _textures = new List<Texture2D>();
     private readonly Dictionary<int, GUIStyle> _circles = new Dictionary<int, GUIStyle>();
     private GUIStyle _rounded;
     private Texture2D _chevronDown;
     private Texture2D _chevronRight;
     private Texture2D _background;
+    private readonly GUIContent _noteContent = new GUIContent();
+    public GUIStyle BetaInline { get; private set; }
+
     private int _corner = -1;
     private int _padding = -1;
 
@@ -144,6 +150,11 @@ public class UITheme
         Error.normal.textColor = BAD;
         Error.fontSize = caption;
         Error.wordWrap = true;
+
+        Beta.fontSize = Section.fontSize;
+        BetaCaption.fontSize = caption;
+
+        BetaInline.fontSize = caption;
     }
 
     public float AnimationStep => Event.current.type == EventType.Repaint ? _repaintStep : 0f;
@@ -188,13 +199,13 @@ public class UITheme
         }
     }
 
-    public void SectionLabel(string text, string note)
+    public void SectionLabel(string text, string note, GUIStyle noteStyle = null)
     {
         GUILayoutOption height = GUILayout.Height(SectionLabelHeight);
         GUILayout.BeginHorizontal(height);
         GUILayout.Label(text.ToUpperInvariant(), Section, height);
         GUILayout.FlexibleSpace();
-        GUILayout.Label(note, SectionNote, height);
+        GUILayout.Label(note, noteStyle ?? SectionNote, height);
         GUILayout.EndHorizontal();
     }
 
@@ -207,6 +218,44 @@ public class UITheme
         float switchHeight = Row * SWITCH_HEIGHT;
         Rect track = new Rect(row.xMax - Padding - switchWidth, row.center.y - switchHeight / 2f, switchWidth, switchHeight);
         GUI.Label(new Rect(row.x + Padding, row.y, track.x - row.x - 2f * Padding, row.height), label, Body);
+
+        float target = value ? 1f : 0f;
+        float position = _switchPositions.TryGetValue(label, out float stored) ? stored : target;
+        position = Animate(position, target, SWITCH_SECONDS);
+        _switchPositions[label] = position;
+
+        if (Event.current.type == EventType.Repaint)
+        {
+            float eased = Ease(position);
+            float inset = Row * KNOB_INSET;
+            float knob = switchHeight - 2f * inset;
+            float knobX = Mathf.Lerp(track.x + inset, track.xMax - inset - knob, eased);
+            DrawCircle(track, Color.Lerp(OFF, ACCENT, eased));
+            DrawCircle(new Rect(knobX, track.y + inset, knob, knob), Color.Lerp(TEXT, ON_ACCENT, eased));
+        }
+        return isClicked ? !value : value;
+    }
+
+    public bool SwitchRow(string label, bool value, string note = null, GUIStyle noteStyle = null)
+    {
+        Rect row = GUILayoutUtility.GetRect(0f, Row, GUILayout.ExpandWidth(true), GUILayout.Height(Row));
+        bool isClicked = GUI.Button(row, GUIContent.none, Button);
+
+        float switchWidth = Row * SWITCH_WIDTH;
+        float switchHeight = Row * SWITCH_HEIGHT;
+        Rect track = new Rect(row.xMax - Padding - switchWidth, row.center.y - switchHeight / 2f, switchWidth, switchHeight);
+
+        //The note sits right before the switch, the label gets the rest of the space.
+        float labelRight = track.x - Padding;
+        if (!string.IsNullOrEmpty(note))
+        {
+            GUIStyle style = noteStyle ?? CaptionRight;
+            _noteContent.text = note;
+            float noteWidth = style.CalcSize(_noteContent).x;
+            GUI.Label(new Rect(labelRight - noteWidth, row.y, noteWidth, row.height), note, style);
+            labelRight -= noteWidth + Padding;
+        }
+        GUI.Label(new Rect(row.x + Padding, row.y, labelRight - row.x - Padding, row.height), label, Body);
 
         float target = value ? 1f : 0f;
         float position = _switchPositions.TryGetValue(label, out float stored) ? stored : target;
@@ -390,6 +439,14 @@ public class UITheme
         _chevronDown = CreateTriangle(new Vector2(0.12f, 0.72f), new Vector2(0.88f, 0.72f), new Vector2(0.5f, 0.28f));
         _chevronRight = CreateTriangle(new Vector2(0.28f, 0.12f), new Vector2(0.28f, 0.88f), new Vector2(0.72f, 0.5f));
         _background = CreateGradient(BACKGROUND_TOP, BACKGROUND_BOTTOM);
+
+        Beta = Text(font, TextAnchor.LowerRight, BUSY);
+        Beta.fontStyle = FontStyle.Bold;
+        BetaCaption = Text(font, TextAnchor.UpperLeft, BUSY);
+        BetaCaption.wordWrap = true;
+
+        BetaInline = Text(font, TextAnchor.MiddleRight, BUSY);
+        BetaInline.fontStyle = FontStyle.Bold;
     }
 
     private static GUIStyle Box(Texture2D background, RectOffset border)

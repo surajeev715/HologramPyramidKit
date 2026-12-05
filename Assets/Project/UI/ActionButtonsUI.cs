@@ -16,22 +16,22 @@ public class ActionButtonsUI
         bool isFirst = true;
 
         GUILayout.BeginHorizontal();
-        if ((features & ShapeFeatures.Clap) != 0 && SensorButton(theme, "Clap", controller.IsClapActive(), height, ref isFirst))
+        if ((features & ShapeFeatures.Clap) != 0 && ActionButton(theme, "Clap", controller.IsClapActive(), height, ref isFirst))
         {
             controller.TriggerClap(true, now);
         }
-        if ((features & ShapeFeatures.Blow) != 0 && SensorButton(theme, "Blow", controller.IsBlowActive(), height, ref isFirst))
+        if ((features & ShapeFeatures.Blow) != 0 && ActionButton(theme, "Blow", controller.IsBlowActive(), height, ref isFirst))
         {
             controller.TriggerBlow(true, now);
         }
-        if ((features & ShapeFeatures.Light) != 0 && SensorButton(theme, "Light", controller.IsLightActive(), height, ref isFirst))
+        if ((features & ShapeFeatures.Light) != 0 && ActionButton(theme, "Light", controller.IsLightActive(), height, ref isFirst))
         {
             controller.TriggerLight(true, now);
         }
         GUILayout.EndHorizontal();
     }
 
-    private static bool SensorButton(UITheme theme, string text, bool isLit, GUILayoutOption height, ref bool isFirst)
+    private static bool ActionButton(UITheme theme, string text, bool isLit, GUILayoutOption height, ref bool isFirst)
     {
         if (!isFirst)
         {

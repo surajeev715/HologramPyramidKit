@@ -1,6 +1,6 @@
 ﻿using System;
 
-public class ClapSensor
+public class ClapSensor: IClapSensor
 {
     private enum SensorState
     {
