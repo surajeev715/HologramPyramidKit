@@ -12,7 +12,7 @@ public class TextController
 
     public bool WriteText(string text)
     {
-        if (text.Length > MAX_NUMBER_OF_CHARACTERS)
+        if (string.IsNullOrEmpty(text) || text.Length > MAX_NUMBER_OF_CHARACTERS)
             return false;
 
         _context.Text = text;

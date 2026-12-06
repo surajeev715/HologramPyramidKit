@@ -144,7 +144,7 @@ public class RemoteHostSession : IRemoteSession
     }
 
     //Remote input goes into the same context as local input: a clap on any device is a clap.
-    public void Apply(SensorContext sensorContext, TextContext textContext, float now)
+    public void Apply(ActionContext sensorContext, TextContext textContext, float now)
     {
         foreach (ConnectedRemote remote in _remotes.Values)
         {

@@ -27,7 +27,7 @@ public class SensorHandler
         return new SensorHandler(new DoubleClapSensorDecorator(sensor), new BlowSensor(), new LightDomainSensor(), new BackgroundCalibrator(new RmsCollector(CALIBRATION_DURATION_IN_SECONDS)));
     }
 
-    public void UpdateContext(float peak, float rms, float brightness, float now, SensorContext context)
+    public void UpdateContext(float peak, float rms, float brightness, float now, ActionContext context)
     {
 
 

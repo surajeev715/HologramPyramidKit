@@ -37,11 +37,11 @@ public class ActionController
     // call once per frame
     public void Tick(float now) => _lastActions.Update(now);
 
-    public SensorContext GetContext() => _state.Snapshot();
+    public ActionContext GetContext() => _state.Snapshot();
 
-    public SensorContext UpdateContext(SensorContext newContext, float now)
+    public ActionContext UpdateContext(ActionContext newContext, float now)
     {
-        SensorContext current = _state.Snapshot();
+        ActionContext current = _state.Snapshot();
 
         bool hasClap = current.HasClap || newContext.HasClap;
         bool hasBlow = current.HasBlow || newContext.HasBlow;

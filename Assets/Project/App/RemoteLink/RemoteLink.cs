@@ -70,7 +70,7 @@ public class RemoteLink
         _session.Tick(now);
     }
 
-    public void Apply(SensorContext sensorContext, TextContext textContext, float now)
+    public void Apply(ActionContext sensorContext, TextContext textContext, float now)
     {
         _session.Apply(sensorContext, textContext, now);
     }

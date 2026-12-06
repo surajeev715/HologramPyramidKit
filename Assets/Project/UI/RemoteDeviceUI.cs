@@ -40,7 +40,7 @@ public class RemoteDeviceUI
 
     private float _connectedAmount;
 
-    public void Draw(RemoteLink link, TextController textController, ActionController actionController, SensorOptIn sensorOptIn, SensorController sensorController)
+    public void Draw(RemoteLink link, TextController textController, ActionController actionController, SensorOptInController sensorOptIn, SensorController sensorController)
     {
         GUI.depth = UI_DEPTH;
         GUI.color = Color.white;

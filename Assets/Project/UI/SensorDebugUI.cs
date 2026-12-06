@@ -11,7 +11,7 @@ public struct SensorDebugData
     public float LastDuration;
     public float Gate;
     public float Brightness;
-    public SensorContext Context;
+    public ActionContext Context;
 }
 
 public class SensorDebugUI

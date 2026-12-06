@@ -245,7 +245,7 @@ public class RemoteDeviceSession : IRemoteSession
         }
     }
 
-    public void Apply(SensorContext sensorContext, TextContext textContext, float now)
+    public void Apply(ActionContext sensorContext, TextContext textContext, float now)
     {
         //Manual taps count exactly like the real sensors.
         bool lightTriggered = (sensorContext.HasLight && !_previousLocalLight) || _manualLight;
