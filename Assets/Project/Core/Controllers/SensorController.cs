@@ -5,8 +5,10 @@ using System.Text;
 
 public class SensorController
 {
-    private readonly SensorHandler _sensorHandler = SensorHandler.CreateHandler();
+    private readonly SensorHandler _sensorHandler;
 
+    public SensorController() : this(SensorHandler.CreateHandler()) { }
+    public SensorController(SensorHandler sensorHandler) => _sensorHandler = sensorHandler;
 
     public ActionContext EvaluateMeasurementsAndDecideAction(float peak, float rms, float brightness, float now, ActionContext pressed)
     {
