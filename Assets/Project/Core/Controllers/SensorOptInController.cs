@@ -1,13 +1,13 @@
 public class SensorOptInController
 {
-    private readonly MeasurementController _measurements;
+    private readonly IMeasurementSource _measurements;
     private readonly SensorController _sensors;
 
     private bool _isDetecting;
 
     public bool IsWanted { get; set; }
 
-    public SensorOptInController(MeasurementController measurements, SensorController sensors)
+    public SensorOptInController(IMeasurementSource measurements, SensorController sensors)
     {
         _measurements = measurements;
         _sensors = sensors;

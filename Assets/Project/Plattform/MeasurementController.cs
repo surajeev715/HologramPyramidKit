@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-public class MeasurementController
+public class MeasurementController : IMeasurementSource
 {
     private readonly IMicrophoneInputHandler _microphoneInputHandler;
     private readonly WebLightInputHandler _webLightInput;
