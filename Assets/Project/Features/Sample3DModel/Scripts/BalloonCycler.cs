@@ -24,8 +24,6 @@ public class BalloonCycler : MonoBehaviour, IShapeCycler
     [Tooltip("The balloons to switch between, in order. Only one of them is shown at a time.")]
     public GameObject[] balloons = new GameObject[0];
 
-    private const string NAME_PREFIX = "Balloon ";
-
     private int current = 0;
 
     private readonly Dictionary<Renderer, Material[]> _originalMaterials = new Dictionary<Renderer, Material[]>();
@@ -52,9 +50,23 @@ public class BalloonCycler : MonoBehaviour, IShapeCycler
         get { return NameAt(current); }
     }
 
+    //The name of the balloon's GameObject, e.g. "Star". A recolored balloon adds its new material, e.g. "Star (Balloon Red)".
     public string NameAt(int index)
     {
-        return index >= 0 && index < Count ? NAME_PREFIX + (index + 1) : "";
+        if (index < 0 || index >= Count)
+        {
+            return "";
+        }
+
+        if (index < recoloredBalloons.Length)
+        {
+            RecoloredBalloon recolored = recoloredBalloons[index];
+            string balloonName = recolored.balloon != null ? recolored.balloon.name : "";
+            return recolored.to != null ? balloonName + " (" + recolored.to.name + ")" : balloonName;
+        }
+
+        GameObject balloon = BalloonAt(index - recoloredBalloons.Length);
+        return balloon != null ? balloon.name : "";
     }
 
     public void Select(int index)
