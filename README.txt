@@ -76,3 +76,32 @@ COMMON PITFALLS
 - Move and rename files in Unity, not in Explorer or Visual Studio
   (keeps the .meta files).
 - Firefox and iOS/Safari are not supported. Use Chrome.
+
+PRINT SHEET (A3 GIVEAWAY)
+=========================
+
+The A3 sheet for the giveaway kit lives in print-sheet/holo-prism-a3.html.
+It is one single file: logos and QR code are embedded, nothing else needed.
+
+Layout
+------
+- Page 1, outside: left = back cover (credits, team), right = front cover
+- Page 2, inside:  left = About, QR code, Explore; right = setup steps, tips
+- Printed double-sided and folded in half, the flat pyramid goes inside.
+
+Editing
+-------
+- Open the file in VS Code (or any text editor) and change the text directly.
+- Check the result by opening the file in a browser (needs internet for the fonts).
+- Colours: dark #0B1220, teal #0E7C86, pink #C2187A
+- New 3D model? Add title, author and licence to the credits on the back cover.
+- If the site URL changes, the QR code must be regenerated and replaced
+  (it is embedded as an image in the file).
+
+Printing
+--------
+1. Open print-sheet/holo-prism-a3.html in any browser.
+2. Print: Paper size A3, Landscape, Margins None, Scale 100 %,
+   Background graphics on (called "Print backgrounds" in some browsers).
+3. Print double-sided, flip on short edge.
+4. Fold in half so the front cover is on top.
